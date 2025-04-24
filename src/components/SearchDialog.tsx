@@ -30,7 +30,7 @@ export const SearchDialog: React.FC<SearchDialogProps> = ({ open, onOpenChange }
     }
   }, [searchQuery]);
 
-  const handleAnimeClick = (animeId: number) => {
+  const handleAnimeClick = (animeId: string) => {
     navigate(`/anime/${animeId}`);
     onOpenChange(false);
     setSearchQuery("");

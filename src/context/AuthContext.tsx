@@ -28,6 +28,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const mockUser: User = {
         id: "1",
         username,
+        email: `${username.toLowerCase()}@example.com`,
         avatar: "https://i.pravatar.cc/150?img=57",
         backgroundImage: "https://images.unsplash.com/photo-1581833971358-2c8b550f87b3?q=80&w=1171&auto=format&fit=crop",
         watchlist: ["1", "3", "4"],

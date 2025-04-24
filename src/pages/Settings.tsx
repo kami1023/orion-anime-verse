@@ -16,7 +16,7 @@ const Settings = () => {
   const navigate = useNavigate();
 
   const [displayName, setDisplayName] = useState(user?.username || "");
-  const [email, setEmail] = useState(user?.email || "");
+  const [email, setEmail] = useState(user?.email || "user@example.com");
   const [malUsername, setMalUsername] = useState("");
   const [notifications, setNotifications] = useState({
     newEpisodes: true,
