@@ -1,3 +1,4 @@
+
 import type { Config } from "tailwindcss";
 
 export default {
@@ -69,6 +70,7 @@ export default {
           "dark-lighter": "#16151D", // slightly lighter dark for cards
           "dark-border": "#2D2B3B", // purple-tinted border
           accent: "#C4A7FF", // light purple accent
+          orange: "#FF7F50", // accent orange color for contrast
           text: {
             primary: "#FFFFFF",
             secondary: "#A8A8B3",
@@ -117,6 +119,24 @@ export default {
             transform: 'scale(1)',
             opacity: '1'
           }
+        },
+        'slide-in-left': {
+          '0%': {
+            transform: 'translateX(-100%)',
+            opacity: '0'
+          },
+          '100%': {
+            transform: 'translateX(0)',
+            opacity: '1'
+          }
+        },
+        'pulse-glow': {
+          '0%, 100%': {
+            boxShadow: '0 0 8px 2px rgba(155, 107, 255, 0.3)',
+          },
+          '50%': {
+            boxShadow: '0 0 16px 4px rgba(155, 107, 255, 0.6)',
+          }
         }
       },
       animation: {
@@ -124,6 +144,8 @@ export default {
         'accordion-up': 'accordion-up 0.2s ease-out',
         'fade-in': 'fade-in 0.3s ease-out',
         'scale-in': 'scale-in 0.2s ease-out',
+        'slide-in-left': 'slide-in-left 0.3s ease-out',
+        'pulse-glow': 'pulse-glow 2s infinite',
       }
     }
   },

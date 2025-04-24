@@ -11,6 +11,11 @@ import Profile from "./pages/Profile";
 import Watchlist from "./pages/Watchlist";
 import AnimeDetails from "./pages/AnimeDetails";
 import NotFound from "./pages/NotFound";
+import Search from "./pages/Search";
+import Settings from "./pages/Settings";
+import Trending from "./pages/Trending";
+import Schedule from "./pages/Schedule";
+import Favorites from "./pages/Favorites";
 
 const queryClient = new QueryClient();
 
@@ -26,7 +31,12 @@ const App = () => (
             <Route path="/login" element={<Login />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/watchlist" element={<Watchlist />} />
+            <Route path="/favorites" element={<Favorites />} />
             <Route path="/anime/:id" element={<AnimeDetails />} />
+            <Route path="/search" element={<Search />} />
+            <Route path="/settings" element={<Settings />} />
+            <Route path="/trending" element={<Trending />} />
+            <Route path="/schedule" element={<Schedule />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>

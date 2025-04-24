@@ -2,7 +2,8 @@
 import { useState, ChangeEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search } from "lucide-react";
+import { Search, TrendingUp, Calendar, PlayCircle } from "lucide-react";
+import { Link } from "react-router-dom";
 
 interface HeroSectionProps {
   onSearch: (query: string) => void;
@@ -23,7 +24,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({ onSearch }) => {
       
       <div className="relative z-10 max-w-3xl mx-auto">
         <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-4 animate-fade-in">
-          <span className="text-gradient">Discover</span> Anime
+          <span className="text-gradient">Discover</span> Your Next Favorite Anime
         </h1>
         
         <p className="text-lg md:text-xl text-gray-300 mb-8 animate-fade-in" style={{ animationDelay: "0.2s" }}>
@@ -34,19 +35,29 @@ const HeroSection: React.FC<HeroSectionProps> = ({ onSearch }) => {
           <Input
             type="text"
             placeholder="Search anime..."
-            className="bg-black/30 text-white border-anime-dark-border pl-10"
+            className="bg-black/30 text-white border-anime-dark-border pl-10 h-12"
             value={searchQuery}
             onChange={handleSearchChange}
           />
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
         </div>
         
-        <div className="mt-6 flex flex-wrap gap-4 justify-center animate-fade-in" style={{ animationDelay: "0.6s" }}>
-          <Button className="bg-anime-primary hover:bg-anime-primary/90">
-            Popular Now
-          </Button>
-          <Button variant="outline" className="border-anime-primary/70 text-white hover:bg-anime-primary/20">
-            New Releases
+        <div className="mt-8 flex flex-wrap gap-4 justify-center animate-fade-in" style={{ animationDelay: "0.6s" }}>
+          <Link to="/trending">
+            <Button className="bg-anime-primary hover:bg-anime-primary/90 space-x-2">
+              <TrendingUp className="h-4 w-4" />
+              <span>Trending Now</span>
+            </Button>
+          </Link>
+          <Link to="/schedule">
+            <Button variant="outline" className="border-anime-primary/70 text-white hover:bg-anime-primary/20 space-x-2">
+              <Calendar className="h-4 w-4" />
+              <span>Airing Schedule</span>
+            </Button>
+          </Link>
+          <Button variant="outline" className="border-anime-primary/70 text-white hover:bg-anime-primary/20 space-x-2">
+            <PlayCircle className="h-4 w-4" />
+            <span>Random Anime</span>
           </Button>
         </div>
       </div>
