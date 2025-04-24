@@ -7,42 +7,24 @@
   :root {
     --background: 240 10% 3.9%;
     --foreground: 0 0% 98%;
-
     --card: 240 10% 3.9%;
     --card-foreground: 0 0% 98%;
-
     --popover: 240 10% 3.9%;
     --popover-foreground: 0 0% 98%;
-
-    --primary: 24 95% 53.1%;
+    --primary: 265 100% 71%;
     --primary-foreground: 0 0% 98%;
-
-    --secondary: 38 92% 50%;
+    --secondary: 262 100% 65%;
     --secondary-foreground: 240 5.9% 10%;
-
     --muted: 240 3.7% 15.9%;
     --muted-foreground: 240 5% 64.9%;
-
-    --accent: 240 3.7% 15.9%;
+    --accent: 265 100% 77%;
     --accent-foreground: 0 0% 98%;
-
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
-
     --border: 240 3.7% 15.9%;
     --input: 240 3.7% 15.9%;
-    --ring: 24 95% 53.1%;
-
+    --ring: 265 100% 71%;
     --radius: 0.5rem;
-
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 24 95% 53.1%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 24 95% 53.1%;
   }
 }
 
@@ -80,11 +62,11 @@
   }
   
   .anime-card-description {
-    @apply text-sm text-gray-300 line-clamp-2;
+    @apply text-sm text-anime-text-secondary line-clamp-2;
   }
   
   .text-gradient {
-    @apply bg-gradient-to-r from-anime-primary to-anime-secondary bg-clip-text text-transparent;
+    @apply bg-gradient-to-r from-anime-primary to-anime-accent bg-clip-text text-transparent;
   }
   
   .hero-gradient {
