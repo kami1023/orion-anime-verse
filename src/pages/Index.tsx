@@ -1,10 +1,10 @@
-
 import { useState } from "react";
 import { animeData } from "@/data/animeData";
 import HeroSection from "@/components/HeroSection";
 import AnimeCard from "@/components/AnimeCard";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import NewsSection from "@/components/NewsSection";
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -75,6 +75,8 @@ const Index = () => {
         ) : (
           // Homepage Content
           <>
+            <NewsSection />
+            
             {/* Top Rated Section */}
             <section className="container mx-auto px-4 py-12">
               <div className="flex justify-between items-center mb-8">
