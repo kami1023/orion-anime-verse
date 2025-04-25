@@ -1,40 +1,43 @@
+
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import { AnimeNews } from '@/types/news';
 import NewsTypeToggle from './news/NewsTypeToggle';
 import NewsCard from './news/NewsCard';
 import NewsCardSkeleton from './news/NewsCardSkeleton';
 
-const fetchAnimeNews = async (): Promise<AnimeNews[]> => {
-  // We're using the Jikan API which is free and legitimate
-  const response = await fetch('https://api.jikan.moe/v4/anime/news');
-  const data = await response.json();
-  
-  return data.data.map((item: any) => ({
-    id: item.mal_id,
-    title: item.title,
-    description: item.excerpt,
-    imageUrl: item.images?.jpg?.image_url,
-    publishDate: new Date(item.date).toLocaleDateString(),
-    source: 'MyAnimeList',
-    url: item.url
-  }));
-};
+const placeholderNews: AnimeNews[] = [
+  {
+    id: 1,
+    title: "Attack on Titan Final Season Part 3 Announcement",
+    description: "The epic conclusion to the groundbreaking series is approaching. Get ready for the most intense episodes yet!",
+    imageUrl: "https://images.unsplash.com/photo-1581833971358-2c8b550f87b3?q=80&w=1171&auto=format&fit=crop",
+    publishDate: "2025-04-20",
+    source: "AnimeNews",
+    url: "#"
+  },
+  {
+    id: 2,
+    title: "One Piece Reaches Episode 1500",
+    description: "The longest-running anime series achieves another milestone with its 1500th episode.",
+    imageUrl: "https://images.unsplash.com/photo-1578632767115-351597cf2477?q=80&w=1170&auto=format&fit=crop",
+    publishDate: "2025-04-18",
+    source: "AnimeDaily",
+    url: "#"
+  },
+  {
+    id: 3,
+    title: "New Studio Ghibli Film Announced",
+    description: "The legendary animation studio reveals their next magical project, set to release next year.",
+    imageUrl: "https://images.unsplash.com/photo-1615653051904-57cf8ce859e2?q=80&w=1170&auto=format&fit=crop",
+    publishDate: "2025-04-15",
+    source: "AnimeInsider",
+    url: "#"
+  }
+];
 
 const NewsSection = () => {
   const [newsType, setNewsType] = useState<'latest' | 'upcoming'>('latest');
   
-  const { data: news, isLoading, error } = useQuery({
-    queryKey: ['anime-news', newsType],
-    queryFn: fetchAnimeNews,
-    staleTime: 5 * 60 * 1000, // 5 minutes
-  });
-
-  if (error) {
-    console.error('Error fetching news:', error);
-    return null;
-  }
-
   return (
     <section className="container mx-auto px-4 py-12">
       <div className="flex justify-between items-center mb-8">
@@ -43,10 +46,9 @@ const NewsSection = () => {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {isLoading
-          ? Array(3).fill(0).map((_, i) => <NewsCardSkeleton key={i} />)
-          : news?.map((item) => <NewsCard key={item.id} news={item} />)
-        }
+        {placeholderNews.map((item) => (
+          <NewsCard key={item.id} news={item} />
+        ))}
       </div>
     </section>
   );
