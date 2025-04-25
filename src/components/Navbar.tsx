@@ -19,6 +19,10 @@ const Navbar = () => {
     setSideMenuOpen(!sideMenuOpen);
   };
 
+  const closeSideMenu = () => {
+    setSideMenuOpen(false);
+  };
+
   const toggleSearch = () => {
     setSearchOpen(!searchOpen);
   };
@@ -100,7 +104,10 @@ const Navbar = () => {
         </div>
       </nav>
 
-      <SideMenu isOpen={sideMenuOpen} onClose={() => setSideMenuOpen(false)} />
+      {/* Only render SideMenu when it's open */}
+      {sideMenuOpen && (
+        <SideMenu isOpen={sideMenuOpen} onClose={closeSideMenu} />
+      )}
       <SearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
     </>
   );
