@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { AnimeNews } from '@/types/news';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { newspaper, calendar } from 'lucide-react';
+import { Newspaper, Calendar } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const fetchAnimeNews = async (): Promise<AnimeNews[]> => {
@@ -50,7 +50,7 @@ const NewsSection = () => {
               newsType === 'latest' && "text-anime-primary"
             )}
           >
-            <newspaper className="h-4 w-4" />
+            <Newspaper className="h-4 w-4" />
             Latest News
           </Button>
           <Button
@@ -61,7 +61,7 @@ const NewsSection = () => {
               newsType === 'upcoming' && "text-anime-primary"
             )}
           >
-            <calendar className="h-4 w-4" />
+            <Calendar className="h-4 w-4" />
             Upcoming Releases
           </Button>
         </div>
