@@ -6,10 +6,11 @@ import Footer from '@/components/Footer';
 import VideoPlayer from '@/components/player/VideoPlayer';
 import EpisodeSelector from '@/components/player/EpisodeSelector';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Bookmark, Star, Share, Play } from 'lucide-react';
+import { ArrowLeft, Bookmark, Star, Share, Play as PlayIcon } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { animeData } from '@/data/animeData';
 import { Card } from '@/components/ui/card';
+import { toast } from '@/hooks/use-toast';
 
 // Map of source domains to try
 const sourceDomains = [
@@ -51,22 +52,39 @@ const Player = () => {
   const handleNextEpisode = () => {
     if (currentEpisode < anime.episodes) {
       setCurrentEpisode(currentEpisode + 1);
+      toast({
+        title: "Episode changed",
+        description: `Now watching episode ${currentEpisode + 1}`,
+      });
     }
   };
   
   const handlePreviousEpisode = () => {
     if (currentEpisode > 1) {
       setCurrentEpisode(currentEpisode - 1);
+      toast({
+        title: "Episode changed",
+        description: `Now watching episode ${currentEpisode - 1}`,
+      });
     }
   };
   
   const handleSelectEpisode = (episode: number) => {
     setCurrentEpisode(episode);
+    toast({
+      title: "Episode changed",
+      description: `Now watching episode ${episode}`,
+    });
   };
   
   const handleChangeSource = () => {
     // Rotate through the available sources
     setCurrentSource((currentSource + 1) % sourceDomains.length);
+    toast({
+      title: "Source changed",
+      description: `Trying source ${(currentSource + 1) % sourceDomains.length + 1} of ${sourceDomains.length}`,
+      variant: "default",
+    });
   };
   
   return (
@@ -170,7 +188,7 @@ const Player = () => {
                       className="w-full justify-start bg-anime-dark-lighter border-anime-dark-border hover:bg-anime-primary/20"
                       onClick={() => setCurrentEpisode(ep)}
                     >
-                      <Play className="h-4 w-4 mr-2 text-anime-primary" />
+                      <PlayIcon className="h-4 w-4 mr-2 text-anime-primary" />
                       Episode {ep}
                     </Button>
                   ))

@@ -20,6 +20,7 @@ const VideoPlayer = ({
   onPreviousEpisode
 }: VideoPlayerProps) => {
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [loadingError, setLoadingError] = useState(false);
 
   const handleFullscreen = () => {
     const playerContainer = document.getElementById('player-container');
@@ -36,16 +37,31 @@ const VideoPlayer = ({
     }
   };
 
+  const handleIframeError = () => {
+    setLoadingError(true);
+  };
+
   return (
     <div className="w-full">
       <Card className="overflow-hidden bg-anime-dark border-anime-dark-border">
         <div id="player-container" className="relative w-full">
-          <iframe
-            src={sourceUrl}
-            className="w-full aspect-video"
-            allowFullScreen
-            title={`Episode ${episodeNumber}`}
-          ></iframe>
+          {loadingError ? (
+            <div className="w-full aspect-video flex items-center justify-center bg-anime-dark">
+              <div className="text-center p-4">
+                <p className="text-red-400 mb-2">Video source failed to load or was blocked</p>
+                <p className="text-gray-400 text-sm">Please try another source using the "Change Source" button below</p>
+              </div>
+            </div>
+          ) : (
+            <iframe
+              src={sourceUrl}
+              className="w-full aspect-video"
+              allowFullScreen
+              sandbox="allow-scripts allow-same-origin"
+              title={`Episode ${episodeNumber}`}
+              onError={handleIframeError}
+            ></iframe>
+          )}
           
           {/* Player Controls */}
           <div className="p-4 bg-anime-dark-lighter flex flex-wrap items-center justify-between gap-2">
