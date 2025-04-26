@@ -41,14 +41,6 @@ const SideMenu: React.FC<SideMenuProps> = ({ isOpen, onClose }) => {
               <Film className="h-6 w-6 text-anime-primary" />
               <span className="text-xl font-bold text-gradient">Orion Anime</span>
             </Link>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={onClose}
-              className="lg:hidden text-white"
-            >
-              <X className="h-5 w-5" />
-            </Button>
           </div>
 
           <nav className="flex-1 overflow-y-auto p-4">

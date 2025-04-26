@@ -75,7 +75,10 @@ const AnimeDetails = () => {
               </div>
               
               <div className="flex flex-wrap gap-4 justify-center md:justify-start animate-fade-in" style={{ animationDelay: "0.5s" }}>
-                <Button className="bg-anime-primary hover:bg-anime-primary/90 gap-2">
+                <Button 
+                  className="bg-anime-primary hover:bg-anime-primary/90 gap-2"
+                  onClick={() => navigate(`/anime/${anime.id}/watch/1`)}
+                >
                   <Play className="h-4 w-4" /> Watch Now
                 </Button>
                 {isAuthenticated && (
@@ -105,6 +108,7 @@ const AnimeDetails = () => {
                   <div 
                     key={i} 
                     className="bg-anime-dark-lighter border border-anime-dark-border rounded-lg p-4 flex items-center cursor-pointer hover:bg-anime-dark-lighter/80 transition-colors"
+                    onClick={() => navigate(`/anime/${anime.id}/watch/${i + 1}`)}
                   >
                     <div className="w-16 h-12 bg-anime-dark rounded flex items-center justify-center mr-4">
                       <Play className="h-5 w-5 text-anime-primary" />
@@ -118,7 +122,11 @@ const AnimeDetails = () => {
               </div>
               {anime.episodes > 6 && (
                 <div className="mt-4 text-center">
-                  <Button variant="outline" className="border-anime-primary/70 text-white hover:bg-anime-primary/20">
+                  <Button 
+                    variant="outline" 
+                    className="border-anime-primary/70 text-white hover:bg-anime-primary/20"
+                    onClick={() => navigate(`/anime/${anime.id}/watch/1`)}
+                  >
                     View All Episodes
                   </Button>
                 </div>

@@ -7,7 +7,7 @@ import NewsCardSkeleton from './news/NewsCardSkeleton';
 
 const placeholderNews: AnimeNews[] = [
   {
-    id: 1,
+    id: "1",
     title: "Attack on Titan Final Season Part 3 Announcement",
     description: "The epic conclusion to the groundbreaking series is approaching. Get ready for the most intense episodes yet!",
     imageUrl: "https://images.unsplash.com/photo-1581833971358-2c8b550f87b3?q=80&w=1171&auto=format&fit=crop",
@@ -16,7 +16,7 @@ const placeholderNews: AnimeNews[] = [
     url: "#"
   },
   {
-    id: 2,
+    id: "2",
     title: "One Piece Reaches Episode 1500",
     description: "The longest-running anime series achieves another milestone with its 1500th episode.",
     imageUrl: "https://images.unsplash.com/photo-1578632767115-351597cf2477?q=80&w=1170&auto=format&fit=crop",
@@ -25,7 +25,7 @@ const placeholderNews: AnimeNews[] = [
     url: "#"
   },
   {
-    id: 3,
+    id: "3",
     title: "New Studio Ghibli Film Announced",
     description: "The legendary animation studio reveals their next magical project, set to release next year.",
     imageUrl: "https://images.unsplash.com/photo-1615653051904-57cf8ce859e2?q=80&w=1170&auto=format&fit=crop",

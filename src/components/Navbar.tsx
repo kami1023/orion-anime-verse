@@ -29,19 +29,17 @@ const Navbar = () => {
 
   return (
     <>
-      <nav className="fixed top-0 w-full bg-anime-dark-lighter/80 backdrop-blur-sm z-40 border-b border-anime-dark-border">
+      <nav className="fixed top-0 left-0 right-0 w-full bg-anime-dark-lighter/80 backdrop-blur-sm z-40 border-b border-anime-dark-border">
         <div className="container mx-auto px-4 py-3 flex items-center justify-between">
           <div className="flex items-center">
-            {!isDesktop && (
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={toggleSideMenu}
-                className="mr-2 text-white hover:bg-anime-primary/20"
-              >
-                <Menu className="h-5 w-5" />
-              </Button>
-            )}
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={toggleSideMenu}
+              className="mr-2 text-white hover:bg-anime-primary/20"
+            >
+              <Menu className="h-5 w-5" />
+            </Button>
             
             <Link to="/" className="flex items-center space-x-2">
               <Film className="h-6 w-6 text-anime-primary" />
@@ -104,10 +102,7 @@ const Navbar = () => {
         </div>
       </nav>
 
-      {/* Only render SideMenu when it's open */}
-      {sideMenuOpen && (
-        <SideMenu isOpen={sideMenuOpen} onClose={closeSideMenu} />
-      )}
+      <SideMenu isOpen={sideMenuOpen} onClose={closeSideMenu} />
       <SearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
     </>
   );

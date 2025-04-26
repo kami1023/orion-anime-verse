@@ -10,6 +10,7 @@ import Login from "./pages/Login";
 import Profile from "./pages/Profile";
 import Watchlist from "./pages/Watchlist";
 import AnimeDetails from "./pages/AnimeDetails";
+import Player from "./pages/Player";
 import NotFound from "./pages/NotFound";
 import Search from "./pages/Search";
 import Settings from "./pages/Settings";
@@ -33,6 +34,7 @@ const App = () => (
             <Route path="/watchlist" element={<Watchlist />} />
             <Route path="/favorites" element={<Favorites />} />
             <Route path="/anime/:id" element={<AnimeDetails />} />
+            <Route path="/anime/:id/watch/:episodeNumber" element={<Player />} />
             <Route path="/search" element={<Search />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/trending" element={<Trending />} />

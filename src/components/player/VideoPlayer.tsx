@@ -1,0 +1,94 @@
+
+import React, { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { ChevronLeft, ChevronRight, SkipBack, SkipForward, Maximize, Volume2 } from 'lucide-react';
+
+interface VideoPlayerProps {
+  animeId: string;
+  episodeNumber: number;
+  sourceUrl: string;
+  onNextEpisode?: () => void;
+  onPreviousEpisode?: () => void;
+}
+
+const VideoPlayer = ({
+  animeId,
+  episodeNumber,
+  sourceUrl,
+  onNextEpisode,
+  onPreviousEpisode
+}: VideoPlayerProps) => {
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  const handleFullscreen = () => {
+    const playerContainer = document.getElementById('player-container');
+    if (!playerContainer) return;
+
+    if (!document.fullscreenElement) {
+      playerContainer.requestFullscreen().catch(err => {
+        console.error(`Error attempting to enable fullscreen: ${err.message}`);
+      });
+      setIsFullscreen(true);
+    } else {
+      document.exitFullscreen();
+      setIsFullscreen(false);
+    }
+  };
+
+  return (
+    <div className="w-full">
+      <Card className="overflow-hidden bg-anime-dark border-anime-dark-border">
+        <div id="player-container" className="relative w-full">
+          <iframe
+            src={sourceUrl}
+            className="w-full aspect-video"
+            allowFullScreen
+            title={`Episode ${episodeNumber}`}
+          ></iframe>
+          
+          {/* Player Controls */}
+          <div className="p-4 bg-anime-dark-lighter flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Button 
+                variant="outline" 
+                size="sm"
+                onClick={onPreviousEpisode}
+                disabled={episodeNumber <= 1}
+                className="bg-anime-dark-lighter border-anime-dark-border text-white hover:bg-anime-primary/20"
+              >
+                <ChevronLeft className="h-4 w-4 mr-1" /> Previous
+              </Button>
+              
+              <Button 
+                variant="outline" 
+                size="sm"
+                onClick={onNextEpisode}
+                className="bg-anime-dark-lighter border-anime-dark-border text-white hover:bg-anime-primary/20"
+              >
+                Next <ChevronRight className="h-4 w-4 ml-1" />
+              </Button>
+            </div>
+            
+            <div className="text-sm font-medium text-center flex-grow md:flex-grow-0">
+              Episode {episodeNumber}
+            </div>
+            
+            <div className="flex items-center gap-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleFullscreen}
+                className="hover:bg-anime-primary/20"
+              >
+                <Maximize className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+        </div>
+      </Card>
+    </div>
+  );
+};
+
+export default VideoPlayer;
