@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import Navbar from '@/components/Navbar';
@@ -12,7 +11,7 @@ import { animeData } from '@/data/animeData';
 import { Card } from '@/components/ui/card';
 import { toast } from '@/hooks/use-toast';
 
-// Map of source domains to try
+// Map of source domains to try (actual URLs hidden from users)
 const sourceDomains = [
   "https://aniwatchtv.to/embed/",
   "https://ww5.gogoanime.co.cz/embed/",
@@ -78,11 +77,11 @@ const Player = () => {
   };
   
   const handleChangeSource = () => {
-    // Rotate through the available sources
-    setCurrentSource((currentSource + 1) % sourceDomains.length);
+    const nextSource = (currentSource + 1) % sourceDomains.length;
+    setCurrentSource(nextSource);
     toast({
       title: "Source changed",
-      description: `Trying source ${(currentSource + 1) % sourceDomains.length + 1} of ${sourceDomains.length}`,
+      description: `Trying Source ${nextSource + 1}`,
       variant: "default",
     });
   };
