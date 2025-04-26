@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import Navbar from '@/components/Navbar';
@@ -15,7 +16,8 @@ const sourceDomains = [
   "https://aniwatchtv.to/embed/",
   "https://ww5.gogoanime.co.cz/embed/",
   "https://animess.to/embed/",
-  "https://animepoynt.com/embed/"
+  "https://animepoynt.com/embed/",
+  "https://s3taku.one/watch/?play="
 ];
 
 const Player = () => {
