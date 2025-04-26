@@ -6,7 +6,7 @@ import Footer from '@/components/Footer';
 import VideoPlayer from '@/components/player/VideoPlayer';
 import EpisodeSelector from '@/components/player/EpisodeSelector';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Bookmark, Star, Share } from 'lucide-react';
+import { ArrowLeft, Bookmark, Star, Share, Play } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { animeData } from '@/data/animeData';
 import { Card } from '@/components/ui/card';
