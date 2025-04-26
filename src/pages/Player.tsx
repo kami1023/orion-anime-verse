@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import Navbar from '@/components/Navbar';
@@ -13,9 +12,10 @@ import { Card } from '@/components/ui/card';
 
 // Map of source domains to try
 const sourceDomains = [
-  "https://aniwave.com.se/embed/",
   "https://aniwatchtv.to/embed/",
-  "https://ww5.gogoanime.co.cz/embed/"
+  "https://ww5.gogoanime.co.cz/embed/",
+  "https://animess.to/embed/",
+  "https://animepoynt.com/embed/"
 ];
 
 const Player = () => {
@@ -44,8 +44,6 @@ const Player = () => {
     );
   }
 
-  // For embedded players, we would construct URLs like this in a real app
-  // This is a placeholder that would need to be replaced with actual embed URLs
   const sourceUrl = `${sourceDomains[currentSource]}${id}/${currentEpisode}`;
   
   const handleNextEpisode = () => {
