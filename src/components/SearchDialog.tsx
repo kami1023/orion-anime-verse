@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -25,26 +26,32 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
   const [searchTerm, setSearchTerm] = useState("");
   const navigate = useNavigate();
 
-  const { data: results, isLoading } = useQuery({
+  const { data: results, isLoading, error } = useQuery({
     queryKey: ['searchDialogAnime', searchTerm],
     queryFn: async () => {
       if (!searchTerm || searchTerm.length < 3) return [];
       
-      const response = await searchAnime(searchTerm);
-      
-      // Transform Jikan data to match our Anime type
-      const animeResults = response.data.slice(0, 5).map(anime => ({
-        id: anime.mal_id.toString(),
-        title: anime.title,
-        description: anime.synopsis || "",
-        image: anime.images.jpg.image_url,
-        episodes: anime.episodes || 0,
-        year: anime.year || new Date().getFullYear(),
-        rating: anime.score || 0,
-        genres: anime.genres.map(genre => genre.name)
-      }));
-      
-      return animeResults;
+      try {
+        const response = await searchAnime(searchTerm);
+        console.log("Search response:", response);
+        
+        // Transform Jikan data to match our Anime type
+        const animeResults = response.data.slice(0, 5).map(anime => ({
+          id: anime.mal_id.toString(),
+          title: anime.title,
+          description: anime.synopsis || "",
+          image: anime.images.jpg.image_url,
+          episodes: anime.episodes || 0,
+          year: anime.year || new Date().getFullYear(),
+          rating: anime.score || 0,
+          genres: anime.genres.map(genre => genre.name)
+        }));
+        
+        return animeResults;
+      } catch (error) {
+        console.error("Search error:", error);
+        return [];
+      }
     },
     enabled: searchTerm.length >= 3,
   });
@@ -67,6 +74,9 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
       <DialogContent className="sm:max-w-md bg-anime-dark-lighter border-anime-dark-border">
         <DialogHeader>
           <DialogTitle className="text-xl">Search anime</DialogTitle>
+          <DialogDescription className="text-gray-400">
+            Search for your favorite anime from a library of thousands of titles
+          </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSearch} className="relative">
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-500" />
@@ -97,6 +107,12 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
           <div className="flex items-center justify-center py-4">
             <Loader2 className="h-5 w-5 animate-spin text-anime-primary" />
             <span className="ml-2 text-sm">Searching...</span>
+          </div>
+        )}
+        
+        {error && (
+          <div className="text-center py-4">
+            <p className="text-sm text-red-400">Error searching. Please try again.</p>
           </div>
         )}
         

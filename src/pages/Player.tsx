@@ -13,30 +13,26 @@ import { Card } from '@/components/ui/card';
 import { toast } from '@/hooks/use-toast';
 import { getAnimeById } from '@/utils/jikanApi';
 
-// Placeholder video sources (generic labels, not real domains)
-const sourceDomains = [
-  "Source 1",
-  "Source 2",
-  "Source 3",
-  "Source 4",
-  "Source 5"
-];
-
 const Player = () => {
   const { id, episodeNumber = "1" } = useParams<{ id: string, episodeNumber: string }>();
   const navigate = useNavigate();
   const { user, isAuthenticated } = useAuth();
   
   const [currentEpisode, setCurrentEpisode] = useState(parseInt(episodeNumber));
-  const [currentSource, setCurrentSource] = useState(0);
   
   // Fetch anime data from Jikan API
   const { data: animeData, isLoading, error } = useQuery({
     queryKey: ['anime', id],
     queryFn: async () => {
       if (!id) return null;
-      const response = await getAnimeById(parseInt(id));
-      return response.data;
+      try {
+        const response = await getAnimeById(parseInt(id));
+        console.log("Player anime data response:", response);
+        return response.data;
+      } catch (error) {
+        console.error("Error fetching anime data for player:", error);
+        throw error;
+      }
     },
     enabled: !!id,
   });
@@ -66,11 +62,15 @@ const Player = () => {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center">
         <h1 className="text-2xl mb-4">Anime not found or error occurred</h1>
+        <p className="text-gray-400 mb-4">
+          We couldn't find the anime with ID: {id}
+        </p>
         <Button onClick={() => navigate("/")}>Go Home</Button>
       </div>
     );
   }
 
+  // Use a placeholder URL since we don't have actual streaming sources
   const sourceUrl = `https://placeholder-anime-stream.com/embed/${id}/${currentEpisode}`;
   
   const handleNextEpisode = () => {
@@ -101,16 +101,6 @@ const Player = () => {
     });
   };
   
-  const handleChangeSource = () => {
-    const nextSource = (currentSource + 1) % sourceDomains.length;
-    setCurrentSource(nextSource);
-    toast({
-      title: "Source changed",
-      description: `Trying ${sourceDomains[nextSource]}`,
-      variant: "default",
-    });
-  };
-  
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
@@ -126,7 +116,7 @@ const Player = () => {
           </Button>
           
           <h1 className="text-2xl md:text-3xl font-bold mb-2">{animeData.title}</h1>
-          <p className="text-gray-400">Episode {currentEpisode} of {animeData.episodes}</p>
+          <p className="text-gray-400">Episode {currentEpisode} of {animeData.episodes || '?'}</p>
         </div>
         
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -160,19 +150,10 @@ const Player = () => {
                   </>
                 )}
               </div>
-              
-              <Button 
-                variant="outline" 
-                size="sm"
-                onClick={handleChangeSource}
-                className="bg-anime-dark-lighter border-anime-dark-border text-white hover:bg-anime-primary/20"
-              >
-                Change Source
-              </Button>
             </div>
             
             <EpisodeSelector 
-              totalEpisodes={animeData.episodes}
+              totalEpisodes={animeData.episodes || 1}
               currentEpisode={currentEpisode}
               onSelectEpisode={handleSelectEpisode}
             />
@@ -190,15 +171,10 @@ const Player = () => {
                 )}
               </div>
               
-              <div className="mb-4">
-                <h3 className="text-sm text-gray-400">Current Source</h3>
-                <p className="text-sm">{sourceDomains[currentSource]}</p>
-              </div>
-              
               <div className="bg-anime-dark p-3 rounded-md text-sm">
                 <p className="text-yellow-400 mb-2">⚠️ Note</p>
                 <p className="text-gray-300">
-                  External videos are embedded for educational purposes. Content availability depends on third-party sources.
+                  This is an information page only. No video streams are available in this demo.
                 </p>
               </div>
             </Card>
@@ -207,7 +183,7 @@ const Player = () => {
               <h3 className="text-lg font-medium mb-4">Up Next</h3>
               <div className="space-y-3">
                 {Array.from({ length: 3 }, (_, i) => currentEpisode + i + 1)
-                  .filter(ep => ep <= animeData.episodes)
+                  .filter(ep => ep <= (animeData.episodes || 1))
                   .map(ep => (
                     <Button 
                       key={ep}

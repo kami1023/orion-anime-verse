@@ -18,8 +18,14 @@ const AnimeDetails = () => {
     queryKey: ['animeDetails', id],
     queryFn: async () => {
       if (!id) return null;
-      const response = await getAnimeById(parseInt(id));
-      return response.data;
+      try {
+        const response = await getAnimeById(parseInt(id));
+        console.log("Anime data response:", response);
+        return response.data;
+      } catch (error) {
+        console.error("Error fetching anime data:", error);
+        throw error;
+      }
     },
     enabled: !!id,
   });
@@ -29,8 +35,13 @@ const AnimeDetails = () => {
     queryKey: ['animeRecommendations', id],
     queryFn: async () => {
       if (!id) return null;
-      const response = await getAnimeRecommendations(parseInt(id));
-      return response.data?.slice(0, 3);
+      try {
+        const response = await getAnimeRecommendations(parseInt(id));
+        return response.data?.slice(0, 3);
+      } catch (error) {
+        console.error("Error fetching recommendations:", error);
+        return [];
+      }
     },
     enabled: !!id,
   });
@@ -53,6 +64,9 @@ const AnimeDetails = () => {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center">
         <h1 className="text-2xl mb-4">Anime not found</h1>
+        <p className="text-gray-400 mb-4">
+          We couldn't find the anime with ID: {id}
+        </p>
         <Button onClick={() => navigate("/")}>Go Home</Button>
       </div>
     );

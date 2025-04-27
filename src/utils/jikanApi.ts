@@ -87,12 +87,19 @@ export interface JikanNewsResponse {
 // Search anime by name
 export const searchAnime = async (query: string, page = 1): Promise<JikanAnimeListResponse> => {
   const response = await fetch(`${JIKAN_BASE_URL}/anime?q=${encodeURIComponent(query)}&page=${page}`);
+  if (!response.ok) {
+    throw new Error(`Failed to search anime: ${response.status} ${response.statusText}`);
+  }
   return response.json();
 };
 
 // Get anime details by ID
 export const getAnimeById = async (id: number): Promise<JikanAnimeResponse> => {
   const response = await fetch(`${JIKAN_BASE_URL}/anime/${id}`);
+  if (!response.ok) {
+    console.error(`Failed to get anime with ID ${id}: ${response.status} ${response.statusText}`);
+    throw new Error(`Failed to get anime: ${response.status} ${response.statusText}`);
+  }
   return response.json();
 };
 
@@ -103,6 +110,9 @@ export const getTopAnime = async (page = 1, type?: string): Promise<JikanAnimeLi
     url += `&type=${type}`;
   }
   const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`Failed to get top anime: ${response.status} ${response.statusText}`);
+  }
   return response.json();
 };
 
@@ -112,6 +122,9 @@ export const getSeasonalAnime = async (
   season = getCurrentSeason()
 ): Promise<JikanAnimeListResponse> => {
   const response = await fetch(`${JIKAN_BASE_URL}/seasons/${year}/${season}`);
+  if (!response.ok) {
+    throw new Error(`Failed to get seasonal anime: ${response.status} ${response.statusText}`);
+  }
   return response.json();
 };
 
@@ -124,24 +137,37 @@ export const getAnimeSchedule = async (
     url += `?filter=${day.toLowerCase()}`;
   }
   const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`Failed to get anime schedule: ${response.status} ${response.statusText}`);
+  }
   return response.json();
 };
 
 // Get anime news
 export const getAnimeNews = async (page = 1): Promise<JikanNewsResponse> => {
   const response = await fetch(`${JIKAN_BASE_URL}/anime/1/news?page=${page}`);
+  if (!response.ok) {
+    throw new Error(`Failed to get anime news: ${response.status} ${response.statusText}`);
+  }
   return response.json();
 };
 
 // Get random anime
 export const getRandomAnime = async (): Promise<JikanAnimeResponse> => {
   const response = await fetch(`${JIKAN_BASE_URL}/random/anime`);
+  if (!response.ok) {
+    throw new Error(`Failed to get random anime: ${response.status} ${response.statusText}`);
+  }
   return response.json();
 };
 
 // Get anime recommendations
 export const getAnimeRecommendations = async (id: number): Promise<any> => {
   const response = await fetch(`${JIKAN_BASE_URL}/anime/${id}/recommendations`);
+  if (!response.ok) {
+    console.error(`Failed to get recommendations for anime with ID ${id}: ${response.status} ${response.statusText}`);
+    return { data: [] };
+  }
   return response.json();
 };
 
