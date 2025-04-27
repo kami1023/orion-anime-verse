@@ -8,10 +8,11 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Search, X } from "lucide-react";
-import { useState, useEffect } from "react";
+import { Search, X, Loader2 } from "lucide-react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { animeData } from "@/data/animeData";
+import { useQuery } from "@tanstack/react-query";
+import { searchAnime } from "@/utils/jikanApi";
 import { Anime } from "@/types/anime";
 import QuickAccess from "./search/QuickAccess";
 
@@ -22,23 +23,31 @@ interface SearchDialogProps {
 
 export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
   const [searchTerm, setSearchTerm] = useState("");
-  const [results, setResults] = useState<Anime[]>([]);
   const navigate = useNavigate();
 
-  useEffect(() => {
-    if (searchTerm.length > 0) {
-      const filtered = animeData.filter(
-        (anime) =>
-          anime.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          anime.genres.some((genre) =>
-            genre.toLowerCase().includes(searchTerm.toLowerCase())
-          )
-      );
-      setResults(filtered.slice(0, 5)); // Limit to 5 results
-    } else {
-      setResults([]);
-    }
-  }, [searchTerm]);
+  const { data: results, isLoading } = useQuery({
+    queryKey: ['searchDialogAnime', searchTerm],
+    queryFn: async () => {
+      if (!searchTerm || searchTerm.length < 3) return [];
+      
+      const response = await searchAnime(searchTerm);
+      
+      // Transform Jikan data to match our Anime type
+      const animeResults = response.data.slice(0, 5).map(anime => ({
+        id: anime.mal_id.toString(),
+        title: anime.title,
+        description: anime.synopsis || "",
+        image: anime.images.jpg.image_url,
+        episodes: anime.episodes || 0,
+        year: anime.year || new Date().getFullYear(),
+        rating: anime.score || 0,
+        genres: anime.genres.map(genre => genre.name)
+      }));
+      
+      return animeResults;
+    },
+    enabled: searchTerm.length >= 3,
+  });
 
   const handleAnimeSelect = (animeId: string) => {
     navigate(`/anime/${animeId}`);
@@ -63,7 +72,7 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-500" />
           <Input
             type="search"
-            placeholder="Search for anime, genres..."
+            placeholder="Search for anime..."
             className="pl-8 bg-anime-dark border-anime-dark-border focus-visible:ring-anime-primary"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -84,13 +93,20 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
         {/* Quick Access Section */}
         <QuickAccess onClose={() => onOpenChange(false)} />
 
-        {results.length > 0 && (
+        {isLoading && searchTerm.length >= 3 && (
+          <div className="flex items-center justify-center py-4">
+            <Loader2 className="h-5 w-5 animate-spin text-anime-primary" />
+            <span className="ml-2 text-sm">Searching...</span>
+          </div>
+        )}
+        
+        {results && results.length > 0 && (
           <div className="mt-2 space-y-1">
             <h3 className="text-sm font-medium text-gray-400 px-1">
               Search Results
             </h3>
             <ul className="divide-y divide-anime-dark-border">
-              {results.map((anime) => (
+              {results.map((anime: Anime) => (
                 <li key={anime.id}>
                   <Button
                     variant="ghost"
@@ -123,6 +139,12 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
                 See all results for "{searchTerm}"
               </Button>
             )}
+          </div>
+        )}
+        
+        {searchTerm.length >= 3 && !isLoading && (!results || results.length === 0) && (
+          <div className="text-center py-4">
+            <p className="text-sm text-gray-400">No results found for "{searchTerm}"</p>
           </div>
         )}
       </DialogContent>
