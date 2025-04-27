@@ -32,6 +32,7 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
       if (!searchTerm || searchTerm.length < 3) return [];
       
       try {
+        console.log("Searching for anime:", searchTerm);
         const response = await searchAnime(searchTerm);
         console.log("Search response:", response);
         
@@ -47,6 +48,7 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
           genres: anime.genres.map(genre => genre.name)
         }));
         
+        console.log("Transformed results:", animeResults);
         return animeResults;
       } catch (error) {
         console.error("Search error:", error);
@@ -54,9 +56,11 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
       }
     },
     enabled: searchTerm.length >= 3,
+    staleTime: 1000 * 60, // 1 minute
   });
 
   const handleAnimeSelect = (animeId: string) => {
+    console.log("Selected anime ID:", animeId);
     navigate(`/anime/${animeId}`);
     onOpenChange(false);
   };

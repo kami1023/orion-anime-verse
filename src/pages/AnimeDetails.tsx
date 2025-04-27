@@ -7,43 +7,61 @@ import { getAnimeById, getAnimeRecommendations } from "@/utils/jikanApi";
 import { useAuth } from "@/context/AuthContext";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import { toast } from "@/hooks/use-toast";
 
 const AnimeDetails = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { user, isAuthenticated } = useAuth();
   
+  console.log("AnimeDetails: ID from params:", id);
+  
+  // Ensure id is a valid number
+  const animeId = id ? parseInt(id) : 0;
+  
   // Fetch anime details from Jikan API
   const { data: animeData, isLoading, error } = useQuery({
-    queryKey: ['animeDetails', id],
+    queryKey: ['animeDetails', animeId],
     queryFn: async () => {
-      if (!id) return null;
+      if (!animeId) {
+        console.error("Invalid anime ID:", animeId);
+        return null;
+      }
+      
       try {
-        const response = await getAnimeById(parseInt(id));
+        console.log("Fetching anime details for ID:", animeId);
+        const response = await getAnimeById(animeId);
         console.log("Anime data response:", response);
         return response.data;
       } catch (error) {
         console.error("Error fetching anime data:", error);
+        toast({
+          title: "Error",
+          description: "Failed to load anime details. Please try again later.",
+          variant: "destructive",
+        });
         throw error;
       }
     },
-    enabled: !!id,
+    enabled: !!animeId,
+    retry: 1,
   });
   
   // Fetch recommended anime
   const { data: recommendations } = useQuery({
-    queryKey: ['animeRecommendations', id],
+    queryKey: ['animeRecommendations', animeId],
     queryFn: async () => {
-      if (!id) return null;
+      if (!animeId) return [];
+      
       try {
-        const response = await getAnimeRecommendations(parseInt(id));
-        return response.data?.slice(0, 3);
+        const response = await getAnimeRecommendations(animeId);
+        return response.data?.slice(0, 3) || [];
       } catch (error) {
         console.error("Error fetching recommendations:", error);
         return [];
       }
     },
-    enabled: !!id,
+    enabled: !!animeId,
   });
   
   if (isLoading) {
@@ -106,16 +124,16 @@ const AnimeDetails = () => {
               <div className="flex items-center justify-center md:justify-start space-x-4 mb-4 animate-fade-in" style={{ animationDelay: "0.2s" }}>
                 <div className="flex items-center">
                   <Star className="h-5 w-5 text-yellow-400 mr-1" />
-                  <span>{animeData.score.toFixed(1)}</span>
+                  <span>{animeData.score ? animeData.score.toFixed(1) : 'N/A'}</span>
                 </div>
                 <div className="text-gray-400">|</div>
                 <div>{animeData.year || 'Unknown'}</div>
                 <div className="text-gray-400">|</div>
-                <div>{animeData.episodes || 'Unknown'} episodes</div>
+                <div>{animeData.episodes || '?'} episodes</div>
               </div>
               
               <div className="mb-6 animate-fade-in" style={{ animationDelay: "0.3s" }}>
-                <p className="text-gray-300">{animeData.synopsis}</p>
+                <p className="text-gray-300">{animeData.synopsis || 'No synopsis available'}</p>
               </div>
               
               <div className="flex flex-wrap gap-2 justify-center md:justify-start mb-6 animate-fade-in" style={{ animationDelay: "0.4s" }}>
@@ -129,7 +147,7 @@ const AnimeDetails = () => {
               <div className="flex flex-wrap gap-4 justify-center md:justify-start animate-fade-in" style={{ animationDelay: "0.5s" }}>
                 <Button 
                   className="bg-anime-primary hover:bg-anime-primary/90 gap-2"
-                  onClick={() => navigate(`/anime/${id}/watch/1`)}
+                  onClick={() => navigate(`/anime/${animeId}/watch/1`)}
                 >
                   <Play className="h-4 w-4" /> Watch Now
                 </Button>
@@ -148,7 +166,7 @@ const AnimeDetails = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div className="md:col-span-2">
               <h2 className="text-2xl font-bold mb-6">Synopsis</h2>
-              <p className="text-gray-300 leading-relaxed mb-8">{animeData.synopsis}</p>
+              <p className="text-gray-300 leading-relaxed mb-8">{animeData.synopsis || 'No synopsis available'}</p>
               
               <h2 className="text-2xl font-bold mb-6">Episodes</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -156,7 +174,7 @@ const AnimeDetails = () => {
                   <div 
                     key={i} 
                     className="bg-anime-dark-lighter border border-anime-dark-border rounded-lg p-4 flex items-center cursor-pointer hover:bg-anime-dark-lighter/80 transition-colors"
-                    onClick={() => navigate(`/anime/${id}/watch/${i + 1}`)}
+                    onClick={() => navigate(`/anime/${animeId}/watch/${i + 1}`)}
                   >
                     <div className="w-16 h-12 bg-anime-dark rounded flex items-center justify-center mr-4">
                       <Play className="h-5 w-5 text-anime-primary" />
@@ -173,7 +191,7 @@ const AnimeDetails = () => {
                   <Button 
                     variant="outline" 
                     className="border-anime-primary/70 text-white hover:bg-anime-primary/20"
-                    onClick={() => navigate(`/anime/${id}/watch/1`)}
+                    onClick={() => navigate(`/anime/${animeId}/watch/1`)}
                   >
                     View All Episodes
                   </Button>
@@ -207,7 +225,7 @@ const AnimeDetails = () => {
                     <h3 className="text-sm text-gray-400">Rating</h3>
                     <div className="flex items-center">
                       <Star className="h-4 w-4 text-yellow-400 mr-1" />
-                      <span>{animeData.score.toFixed(1)} / 10</span>
+                      <span>{animeData.score ? `${animeData.score.toFixed(1)} / 10` : 'N/A'}</span>
                     </div>
                   </div>
                   <div>
@@ -226,7 +244,7 @@ const AnimeDetails = () => {
               {/* Related Anime would go here */}
               <h2 className="text-2xl font-bold mb-6 mt-8">Related Anime</h2>
               <div className="space-y-4">
-                {recommendations ? (
+                {recommendations && recommendations.length > 0 ? (
                   recommendations.map((rec: any) => (
                     <div 
                       key={rec.entry.mal_id} 

@@ -16,13 +16,13 @@ const AnimeCard: React.FC<AnimeCardProps> = ({ anime }) => {
           className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
         />
         <div className="absolute top-2 right-2 bg-anime-primary text-white text-xs px-2 py-1 rounded-md">
-          {anime.rating.toFixed(1)}
+          {anime.rating > 0 ? anime.rating.toFixed(1) : 'N/A'}
         </div>
         <div className="absolute inset-0 bg-gradient-to-t from-anime-dark to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
       </div>
       <div className="p-4">
-        <h3 className="anime-card-title">{anime.title}</h3>
-        <p className="anime-card-description mt-1">{anime.description}</p>
+        <h3 className="anime-card-title line-clamp-1">{anime.title}</h3>
+        <p className="anime-card-description mt-1 line-clamp-2">{anime.description}</p>
         <div className="mt-2 flex justify-between items-center">
           <span className="text-xs text-anime-text-muted">{anime.year}</span>
           <span className="text-xs text-anime-text-muted">{anime.episodes} episodes</span>

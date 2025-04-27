@@ -86,8 +86,12 @@ export interface JikanNewsResponse {
 
 // Search anime by name
 export const searchAnime = async (query: string, page = 1): Promise<JikanAnimeListResponse> => {
+  // Add a slight delay to avoid rate limiting
+  await new Promise(resolve => setTimeout(resolve, 300));
+  
   const response = await fetch(`${JIKAN_BASE_URL}/anime?q=${encodeURIComponent(query)}&page=${page}`);
   if (!response.ok) {
+    console.error(`Failed to search anime: ${response.status} ${response.statusText}`);
     throw new Error(`Failed to search anime: ${response.status} ${response.statusText}`);
   }
   return response.json();
@@ -95,22 +99,39 @@ export const searchAnime = async (query: string, page = 1): Promise<JikanAnimeLi
 
 // Get anime details by ID
 export const getAnimeById = async (id: number): Promise<JikanAnimeResponse> => {
-  const response = await fetch(`${JIKAN_BASE_URL}/anime/${id}`);
-  if (!response.ok) {
-    console.error(`Failed to get anime with ID ${id}: ${response.status} ${response.statusText}`);
-    throw new Error(`Failed to get anime: ${response.status} ${response.statusText}`);
+  try {
+    // Add a slight delay to avoid rate limiting
+    await new Promise(resolve => setTimeout(resolve, 300));
+    
+    console.log(`Fetching anime with ID: ${id}`);
+    
+    const response = await fetch(`${JIKAN_BASE_URL}/anime/${id}`);
+    if (!response.ok) {
+      console.error(`Failed to get anime with ID ${id}: ${response.status} ${response.statusText}`);
+      throw new Error(`Failed to get anime: ${response.status} ${response.statusText}`);
+    }
+    
+    const data = await response.json();
+    console.log(`Successfully fetched anime data for ID ${id}:`, data);
+    return data;
+  } catch (error) {
+    console.error(`Error in getAnimeById for ID ${id}:`, error);
+    throw error;
   }
-  return response.json();
 };
 
 // Get top anime
 export const getTopAnime = async (page = 1, type?: string): Promise<JikanAnimeListResponse> => {
+  // Add a slight delay to avoid rate limiting
+  await new Promise(resolve => setTimeout(resolve, 300));
+  
   let url = `${JIKAN_BASE_URL}/top/anime?page=${page}`;
   if (type) {
     url += `&type=${type}`;
   }
   const response = await fetch(url);
   if (!response.ok) {
+    console.error(`Failed to get top anime: ${response.status} ${response.statusText}`);
     throw new Error(`Failed to get top anime: ${response.status} ${response.statusText}`);
   }
   return response.json();
@@ -121,8 +142,12 @@ export const getSeasonalAnime = async (
   year = new Date().getFullYear(),
   season = getCurrentSeason()
 ): Promise<JikanAnimeListResponse> => {
+  // Add a slight delay to avoid rate limiting
+  await new Promise(resolve => setTimeout(resolve, 300));
+  
   const response = await fetch(`${JIKAN_BASE_URL}/seasons/${year}/${season}`);
   if (!response.ok) {
+    console.error(`Failed to get seasonal anime: ${response.status} ${response.statusText}`);
     throw new Error(`Failed to get seasonal anime: ${response.status} ${response.statusText}`);
   }
   return response.json();
@@ -132,12 +157,16 @@ export const getSeasonalAnime = async (
 export const getAnimeSchedule = async (
   day?: string
 ): Promise<JikanScheduleResponse> => {
+  // Add a slight delay to avoid rate limiting
+  await new Promise(resolve => setTimeout(resolve, 300));
+  
   let url = `${JIKAN_BASE_URL}/schedules`;
   if (day) {
     url += `?filter=${day.toLowerCase()}`;
   }
   const response = await fetch(url);
   if (!response.ok) {
+    console.error(`Failed to get anime schedule: ${response.status} ${response.statusText}`);
     throw new Error(`Failed to get anime schedule: ${response.status} ${response.statusText}`);
   }
   return response.json();
@@ -145,8 +174,12 @@ export const getAnimeSchedule = async (
 
 // Get anime news
 export const getAnimeNews = async (page = 1): Promise<JikanNewsResponse> => {
+  // Add a slight delay to avoid rate limiting
+  await new Promise(resolve => setTimeout(resolve, 300));
+  
   const response = await fetch(`${JIKAN_BASE_URL}/anime/1/news?page=${page}`);
   if (!response.ok) {
+    console.error(`Failed to get anime news: ${response.status} ${response.statusText}`);
     throw new Error(`Failed to get anime news: ${response.status} ${response.statusText}`);
   }
   return response.json();
@@ -154,8 +187,12 @@ export const getAnimeNews = async (page = 1): Promise<JikanNewsResponse> => {
 
 // Get random anime
 export const getRandomAnime = async (): Promise<JikanAnimeResponse> => {
+  // Add a slight delay to avoid rate limiting
+  await new Promise(resolve => setTimeout(resolve, 300));
+  
   const response = await fetch(`${JIKAN_BASE_URL}/random/anime`);
   if (!response.ok) {
+    console.error(`Failed to get random anime: ${response.status} ${response.statusText}`);
     throw new Error(`Failed to get random anime: ${response.status} ${response.statusText}`);
   }
   return response.json();
@@ -163,12 +200,25 @@ export const getRandomAnime = async (): Promise<JikanAnimeResponse> => {
 
 // Get anime recommendations
 export const getAnimeRecommendations = async (id: number): Promise<any> => {
-  const response = await fetch(`${JIKAN_BASE_URL}/anime/${id}/recommendations`);
-  if (!response.ok) {
-    console.error(`Failed to get recommendations for anime with ID ${id}: ${response.status} ${response.statusText}`);
+  try {
+    // Add a slight delay to avoid rate limiting
+    await new Promise(resolve => setTimeout(resolve, 300));
+    
+    console.log(`Fetching recommendations for anime ID: ${id}`);
+    
+    const response = await fetch(`${JIKAN_BASE_URL}/anime/${id}/recommendations`);
+    if (!response.ok) {
+      console.error(`Failed to get recommendations for anime with ID ${id}: ${response.status} ${response.statusText}`);
+      return { data: [] };
+    }
+    
+    const data = await response.json();
+    console.log(`Successfully fetched recommendations for anime ID ${id}:`, data);
+    return data;
+  } catch (error) {
+    console.error(`Error in getAnimeRecommendations for ID ${id}:`, error);
     return { data: [] };
   }
-  return response.json();
 };
 
 // Helper function to determine current season

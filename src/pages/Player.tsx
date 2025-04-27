@@ -20,21 +20,37 @@ const Player = () => {
   
   const [currentEpisode, setCurrentEpisode] = useState(parseInt(episodeNumber));
   
+  // Ensure id is a valid number
+  const animeId = id ? parseInt(id) : 0;
+  
+  console.log("Player: Anime ID:", animeId, "Episode:", currentEpisode);
+  
   // Fetch anime data from Jikan API
   const { data: animeData, isLoading, error } = useQuery({
-    queryKey: ['anime', id],
+    queryKey: ['anime', animeId],
     queryFn: async () => {
-      if (!id) return null;
+      if (!animeId) {
+        console.error("Invalid anime ID:", animeId);
+        return null;
+      }
+      
       try {
-        const response = await getAnimeById(parseInt(id));
+        console.log("Fetching anime data for player, ID:", animeId);
+        const response = await getAnimeById(animeId);
         console.log("Player anime data response:", response);
         return response.data;
       } catch (error) {
         console.error("Error fetching anime data for player:", error);
+        toast({
+          title: "Error",
+          description: "Failed to load anime data. Please try again later.",
+          variant: "destructive",
+        });
         throw error;
       }
     },
-    enabled: !!id,
+    enabled: !!animeId,
+    retry: 1,
   });
 
   useEffect(() => {
