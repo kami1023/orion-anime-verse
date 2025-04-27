@@ -1,5 +1,8 @@
+
 import { useState } from "react";
-import { animeData } from "@/data/animeData";
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
+import { getTopAnime, getSeasonalAnime, searchAnime } from "@/utils/jikanApi";
 import HeroSection from "@/components/HeroSection";
 import AnimeCard from "@/components/AnimeCard";
 import Navbar from "@/components/Navbar";
@@ -7,43 +10,70 @@ import Footer from "@/components/Footer";
 import NewsSection from "@/components/NewsSection";
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Anime } from "@/types/anime";
 
 const Index = () => {
   const [searchQuery, setSearchQuery] = useState("");
-  const [filteredAnime, setFilteredAnime] = useState(animeData);
+  
+  // Transform Jikan anime data to match our Anime type
+  const transformJikanData = (data: any[]): Anime[] => {
+    return data.map(anime => ({
+      id: anime.mal_id.toString(),
+      title: anime.title,
+      description: anime.synopsis || "No description available",
+      image: anime.images.jpg.image_url,
+      episodes: anime.episodes || 0,
+      year: anime.year || new Date().getFullYear(),
+      rating: anime.score || 0,
+      genres: anime.genres.map((genre: any) => genre.name)
+    }));
+  };
+
+  // Fetch top rated anime
+  const { data: topAnimeData, isLoading: topAnimeLoading } = useQuery({
+    queryKey: ['topAnime'],
+    queryFn: async () => {
+      const response = await getTopAnime();
+      return transformJikanData(response.data.slice(0, 4));
+    }
+  });
+
+  // Fetch seasonal anime
+  const { data: seasonalAnimeData, isLoading: seasonalAnimeLoading } = useQuery({
+    queryKey: ['seasonalAnime'],
+    queryFn: async () => {
+      const response = await getSeasonalAnime();
+      return transformJikanData(response.data.slice(0, 8));
+    }
+  });
+
+  // Fetch search results when query changes
+  const { data: searchResults, isLoading: searchLoading } = useQuery({
+    queryKey: ['searchAnime', searchQuery],
+    queryFn: async () => {
+      if (!searchQuery.trim()) return [];
+      const response = await searchAnime(searchQuery);
+      return transformJikanData(response.data);
+    },
+    enabled: searchQuery.trim().length > 0
+  });
 
   const handleSearch = (query: string) => {
     setSearchQuery(query);
-    
-    if (!query.trim()) {
-      setFilteredAnime(animeData);
-      return;
-    }
-    
-    const filtered = animeData.filter(anime => 
-      anime.title.toLowerCase().includes(query.toLowerCase()) || 
-      anime.genres.some(genre => genre.toLowerCase().includes(query.toLowerCase()))
-    );
-    setFilteredAnime(filtered);
   };
 
-  // Get top rated anime
-  const topRatedAnime = [...animeData]
-    .sort((a, b) => b.rating - a.rating)
-    .slice(0, 4);
+  // Get a random genre from the available anime for the featured section
+  const getRandomGenre = () => {
+    const allGenres = seasonalAnimeData ? [...new Set(seasonalAnimeData.flatMap(anime => anime.genres))] : [];
+    return allGenres[Math.floor(Math.random() * allGenres.length)] || "Action";
+  };
 
-  // Get newest anime (based on year)
-  const newestAnime = [...animeData]
-    .sort((a, b) => b.year - a.year)
-    .slice(0, 8);
-
-  // Get random genres for featured sections
-  const allGenres = [...new Set(animeData.flatMap(anime => anime.genres))];
-  const randomGenre = allGenres[Math.floor(Math.random() * allGenres.length)];
-  const genreAnime = animeData
-    .filter(anime => anime.genres.includes(randomGenre))
-    .slice(0, 4);
+  const randomGenre = getRandomGenre();
+  
+  // Filter anime by the random genre
+  const genreAnime = seasonalAnimeData ? 
+    seasonalAnimeData.filter(anime => anime.genres.includes(randomGenre)).slice(0, 4) : 
+    [];
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -56,13 +86,17 @@ const Index = () => {
           <section className="container mx-auto px-4 py-12">
             <div className="flex justify-between items-center mb-8">
               <h2 className="text-2xl font-bold">
-                Search Results: {filteredAnime.length}
+                Search Results: {searchResults?.length || 0}
               </h2>
             </div>
             
-            {filteredAnime.length > 0 ? (
+            {searchLoading ? (
+              <div className="flex justify-center py-12">
+                <p>Loading search results...</p>
+              </div>
+            ) : searchResults && searchResults.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-                {filteredAnime.map(anime => (
+                {searchResults.map(anime => (
                   <AnimeCard key={anime.id} anime={anime} />
                 ))}
               </div>
@@ -89,29 +123,45 @@ const Index = () => {
                 </Link>
               </div>
               
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
-                {topRatedAnime.map(anime => (
-                  <AnimeCard key={anime.id} anime={anime} />
-                ))}
-              </div>
+              {topAnimeLoading ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
+                  {Array(4).fill(0).map((_, i) => (
+                    <div key={i} className="bg-anime-dark-lighter rounded-lg h-64 animate-pulse"></div>
+                  ))}
+                </div>
+              ) : topAnimeData && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
+                  {topAnimeData.map(anime => (
+                    <AnimeCard key={anime.id} anime={anime} />
+                  ))}
+                </div>
+              )}
             </section>
             
             {/* Newest Releases Section */}
             <section className="bg-anime-dark-lighter py-12">
               <div className="container mx-auto px-4">
                 <div className="flex justify-between items-center mb-8">
-                  <h2 className="text-2xl font-bold">Newest Releases</h2>
+                  <h2 className="text-2xl font-bold">Latest Season Anime</h2>
                   <Button variant="ghost" className="text-anime-primary hover:bg-anime-primary/10 group">
                     View All
                     <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </Button>
                 </div>
                 
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-                  {newestAnime.map(anime => (
-                    <AnimeCard key={anime.id} anime={anime} />
-                  ))}
-                </div>
+                {seasonalAnimeLoading ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                    {Array(8).fill(0).map((_, i) => (
+                      <div key={i} className="bg-anime-dark rounded-lg h-64 animate-pulse"></div>
+                    ))}
+                  </div>
+                ) : seasonalAnimeData && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                    {seasonalAnimeData.map(anime => (
+                      <AnimeCard key={anime.id} anime={anime} />
+                    ))}
+                  </div>
+                )}
               </div>
             </section>
             
@@ -127,11 +177,23 @@ const Index = () => {
                 </Button>
               </div>
               
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
-                {genreAnime.map(anime => (
-                  <AnimeCard key={anime.id} anime={anime} />
-                ))}
-              </div>
+              {seasonalAnimeLoading ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
+                  {Array(4).fill(0).map((_, i) => (
+                    <div key={i} className="bg-anime-dark-lighter rounded-lg h-64 animate-pulse"></div>
+                  ))}
+                </div>
+              ) : genreAnime.length > 0 ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
+                  {genreAnime.map(anime => (
+                    <AnimeCard key={anime.id} anime={anime} />
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-8">
+                  <p className="text-gray-400">No anime found for this genre. Try refreshing.</p>
+                </div>
+              )}
             </section>
           </>
         )}

@@ -1,33 +1,42 @@
 
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { animeData } from "@/data/animeData";
+import { useQuery } from "@tanstack/react-query";
+import { getAnimeSchedule } from "@/utils/jikanApi";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "lucide-react";
-
-// Utility function to get random days for anime episodes
-const getRandomDayOfWeek = () => {
-  const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-  return days[Math.floor(Math.random() * days.length)];
-};
-
-// Create schedule data (for demo purposes)
-const scheduleData = animeData.map(anime => ({
-  ...anime,
-  day: getRandomDayOfWeek(),
-  time: `${Math.floor(Math.random() * 12 + 1)}:${Math.floor(Math.random() * 6)}${Math.floor(Math.random() * 10)} ${Math.random() > 0.5 ? "AM" : "PM"}`,
-  episode: Math.floor(Math.random() * anime.episodes) + 1
-}));
+import { Anime } from "@/types/anime";
 
 const Schedule = () => {
   const [selectedDay, setSelectedDay] = useState("Monday");
   const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
   
-  // Filter anime by selected day
-  const todaysAnime = scheduleData.filter(anime => anime.day === selectedDay);
+  // Transform Jikan anime data to match our Anime type
+  const transformJikanData = (data: any[]): (Anime & { time: string })[] => {
+    return data.map(anime => ({
+      id: anime.mal_id.toString(),
+      title: anime.title,
+      description: anime.synopsis || "No description available",
+      image: anime.images.jpg.image_url,
+      episodes: anime.episodes || 0,
+      year: anime.year || new Date().getFullYear(),
+      rating: anime.score || 0,
+      genres: anime.genres.map((genre: any) => genre.name),
+      time: `${Math.floor(Math.random() * 12 + 1)}:${Math.floor(Math.random() * 6)}${Math.floor(Math.random() * 10)} ${Math.random() > 0.5 ? "AM" : "PM"}`, // Placeholder time
+    }));
+  };
 
+  // Fetch schedule data
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['scheduleAnime', selectedDay],
+    queryFn: async () => {
+      const response = await getAnimeSchedule(selectedDay);
+      return transformJikanData(response.data.slice(0, 10));
+    }
+  });
+  
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
@@ -69,9 +78,19 @@ const Schedule = () => {
             </Button>
           </div>
 
-          {todaysAnime.length > 0 ? (
+          {isLoading ? (
+            <div className="p-8">
+              <div className="flex justify-center">
+                <p>Loading schedule data...</p>
+              </div>
+            </div>
+          ) : error ? (
+            <div className="p-8 text-center">
+              <p className="text-anime-text-secondary">Error loading schedule. Please try again later.</p>
+            </div>
+          ) : data && data.length > 0 ? (
             <div className="divide-y divide-anime-dark-border">
-              {todaysAnime.map(anime => (
+              {data.map(anime => (
                 <Link 
                   key={anime.id} 
                   to={`/anime/${anime.id}`}
@@ -87,16 +106,15 @@ const Schedule = () => {
                   
                   <div className="flex-1">
                     <h3 className="font-medium text-white">{anime.title}</h3>
-                    <p className="text-sm text-anime-text-secondary mt-1">Episode {anime.episode} of {anime.episodes}</p>
+                    <p className="text-sm text-anime-text-secondary mt-1">
+                      {anime.episodes ? `Episode ${Math.floor(Math.random() * anime.episodes) + 1} of ${anime.episodes}` : 'New Episode'}
+                    </p>
                     <div className="flex items-center gap-2 mt-2">
-                      <span className="text-xs bg-anime-dark px-2 py-1 rounded text-anime-text-secondary">
-                        {anime.genres[0]}
-                      </span>
-                      {anime.genres.length > 1 && (
-                        <span className="text-xs bg-anime-dark px-2 py-1 rounded text-anime-text-secondary">
-                          {anime.genres[1]}
+                      {anime.genres.slice(0, 2).map((genre, idx) => (
+                        <span key={idx} className="text-xs bg-anime-dark px-2 py-1 rounded text-anime-text-secondary">
+                          {genre}
                         </span>
-                      )}
+                      ))}
                     </div>
                   </div>
                   

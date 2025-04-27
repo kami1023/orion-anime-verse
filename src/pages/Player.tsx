@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -8,18 +9,17 @@ import EpisodeSelector from '@/components/player/EpisodeSelector';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Bookmark, Star, Share, Play as PlayIcon } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import { animeData } from '@/data/animeData';
 import { Card } from '@/components/ui/card';
 import { toast } from '@/hooks/use-toast';
 import { getAnimeById } from '@/utils/jikanApi';
 
-// Map of source domains to try (actual URLs hidden from users)
+// Placeholder video sources (generic labels, not real domains)
 const sourceDomains = [
-  "https://aniwatchtv.to/embed/",
-  "https://ww5.gogoanime.co.cz/embed/",
-  "https://animess.to/embed/",
-  "https://animepoynt.com/embed/",
-  "https://s3taku.one/watch/?play="
+  "Source 1",
+  "Source 2",
+  "Source 3",
+  "Source 4",
+  "Source 5"
 ];
 
 const Player = () => {
@@ -30,16 +30,15 @@ const Player = () => {
   const [currentEpisode, setCurrentEpisode] = useState(parseInt(episodeNumber));
   const [currentSource, setCurrentSource] = useState(0);
   
-  const anime = animeData.find(a => a.id === id);
-  
-  const { data: jikanData } = useQuery({
-    queryKey: ['anime', anime?.title],
+  // Fetch anime data from Jikan API
+  const { data: animeData, isLoading, error } = useQuery({
+    queryKey: ['anime', id],
     queryFn: async () => {
-      if (!anime?.title) return null;
-      const response = await getAnimeById(parseInt(id || '1'));
+      if (!id) return null;
+      const response = await getAnimeById(parseInt(id));
       return response.data;
     },
-    enabled: !!anime?.title,
+    enabled: !!id,
   });
 
   useEffect(() => {
@@ -49,19 +48,33 @@ const Player = () => {
     }
   }, [currentEpisode, id, navigate]);
   
-  if (!anime) {
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <Navbar />
+        <main className="flex-grow pt-16 container mx-auto px-4 py-8">
+          <div className="flex items-center justify-center h-64">
+            <p className="text-lg">Loading anime details...</p>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
+  if (error || !animeData) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center">
-        <h1 className="text-2xl mb-4">Anime not found</h1>
+        <h1 className="text-2xl mb-4">Anime not found or error occurred</h1>
         <Button onClick={() => navigate("/")}>Go Home</Button>
       </div>
     );
   }
 
-  const sourceUrl = `${sourceDomains[currentSource]}${id}/${currentEpisode}`;
+  const sourceUrl = `https://placeholder-anime-stream.com/embed/${id}/${currentEpisode}`;
   
   const handleNextEpisode = () => {
-    if (currentEpisode < anime.episodes) {
+    if (currentEpisode < animeData.episodes) {
       setCurrentEpisode(currentEpisode + 1);
       toast({
         title: "Episode changed",
@@ -93,7 +106,7 @@ const Player = () => {
     setCurrentSource(nextSource);
     toast({
       title: "Source changed",
-      description: `Trying Source ${nextSource + 1}`,
+      description: `Trying ${sourceDomains[nextSource]}`,
       variant: "default",
     });
   };
@@ -112,14 +125,14 @@ const Player = () => {
             Back to Details
           </Button>
           
-          <h1 className="text-2xl md:text-3xl font-bold mb-2">{anime.title}</h1>
-          <p className="text-gray-400">Episode {currentEpisode} of {anime.episodes}</p>
+          <h1 className="text-2xl md:text-3xl font-bold mb-2">{animeData.title}</h1>
+          <p className="text-gray-400">Episode {currentEpisode} of {animeData.episodes}</p>
         </div>
         
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2">
             <VideoPlayer 
-              animeId={anime.id}
+              animeId={id || '1'}
               episodeNumber={currentEpisode}
               sourceUrl={sourceUrl}
               onNextEpisode={handleNextEpisode}
@@ -159,7 +172,7 @@ const Player = () => {
             </div>
             
             <EpisodeSelector 
-              totalEpisodes={anime.episodes}
+              totalEpisodes={animeData.episodes}
               currentEpisode={currentEpisode}
               onSelectEpisode={handleSelectEpisode}
             />
@@ -170,16 +183,16 @@ const Player = () => {
               <div className="mb-4">
                 <h3 className="text-lg font-medium mb-2">About This Episode</h3>
                 <p className="text-gray-300">
-                  {jikanData?.title || anime.title} - Episode {currentEpisode}
+                  {animeData.title} - Episode {currentEpisode}
                 </p>
-                {jikanData?.synopsis && (
-                  <p className="text-sm text-gray-400 mt-2">{jikanData.synopsis}</p>
+                {animeData.synopsis && (
+                  <p className="text-sm text-gray-400 mt-2">{animeData.synopsis}</p>
                 )}
               </div>
               
               <div className="mb-4">
                 <h3 className="text-sm text-gray-400">Current Source</h3>
-                <p className="text-sm">Source {currentSource + 1}</p>
+                <p className="text-sm">{sourceDomains[currentSource]}</p>
               </div>
               
               <div className="bg-anime-dark p-3 rounded-md text-sm">
@@ -194,7 +207,7 @@ const Player = () => {
               <h3 className="text-lg font-medium mb-4">Up Next</h3>
               <div className="space-y-3">
                 {Array.from({ length: 3 }, (_, i) => currentEpisode + i + 1)
-                  .filter(ep => ep <= anime.episodes)
+                  .filter(ep => ep <= animeData.episodes)
                   .map(ep => (
                     <Button 
                       key={ep}
