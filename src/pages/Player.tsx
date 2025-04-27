@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import VideoPlayer from '@/components/player/VideoPlayer';
@@ -10,6 +11,7 @@ import { useAuth } from '@/context/AuthContext';
 import { animeData } from '@/data/animeData';
 import { Card } from '@/components/ui/card';
 import { toast } from '@/hooks/use-toast';
+import { getAnimeById } from '@/utils/jikanApi';
 
 // Map of source domains to try (actual URLs hidden from users)
 const sourceDomains = [
@@ -30,6 +32,16 @@ const Player = () => {
   
   const anime = animeData.find(a => a.id === id);
   
+  const { data: jikanData } = useQuery({
+    queryKey: ['anime', anime?.title],
+    queryFn: async () => {
+      if (!anime?.title) return null;
+      const response = await getAnimeById(parseInt(id || '1'));
+      return response.data;
+    },
+    enabled: !!anime?.title,
+  });
+
   useEffect(() => {
     // Update the URL when episode changes without reloading the page
     if (id) {
@@ -158,13 +170,16 @@ const Player = () => {
               <div className="mb-4">
                 <h3 className="text-lg font-medium mb-2">About This Episode</h3>
                 <p className="text-gray-300">
-                  {anime.title} - Episode {currentEpisode}
+                  {jikanData?.title || anime.title} - Episode {currentEpisode}
                 </p>
+                {jikanData?.synopsis && (
+                  <p className="text-sm text-gray-400 mt-2">{jikanData.synopsis}</p>
+                )}
               </div>
               
               <div className="mb-4">
                 <h3 className="text-sm text-gray-400">Current Source</h3>
-                <p className="text-sm">{sourceDomains[currentSource]}</p>
+                <p className="text-sm">Source {currentSource + 1}</p>
               </div>
               
               <div className="bg-anime-dark p-3 rounded-md text-sm">
