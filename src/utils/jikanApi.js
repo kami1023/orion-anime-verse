@@ -1,231 +1,164 @@
+// src/services/jikanAPI.js - New file for Jikan API integration
+
+import axios from 'axios';
 
 const JIKAN_BASE_URL = 'https://api.jikan.moe/v4';
 
-// Common interfaces
-export interface JikanPagination {
-  last_visible_page: number;
-  has_next_page: boolean;
-  items: {
-    count: number;
-    total: number;
-    per_page: number;
-  };
-}
+// Add delay between requests to avoid rate limiting
+const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
-export interface JikanImage {
-  jpg: {
-    image_url: string;
-    small_image_url?: string;
-    large_image_url?: string;
-  };
-  webp?: {
-    image_url: string;
-    small_image_url?: string;
-    large_image_url?: string;
-  };
-}
+export const fetchAnimeFromJikan = async (page = 1, limit = 20) => {
+  try {
+    const response = await axios.get(`${JIKAN_BASE_URL}/anime`, {
+      params: {
+        page,
+        limit,
+        status: 'airing',
+        order_by: 'popularity',
+        sort: 'asc'
+      }
+    });
+    
+    // Wait to avoid rate limiting
+    await delay(500);
+    
+    return response.data.data.map(anime => ({
+      id: `jikan_${anime.mal_id}`,
+      title: anime.title,
+      image: anime.images.jpg.large_image_url || anime.images.jpg.image_url,
+      cover: anime.images.jpg.large_image_url || anime.images.jpg.image_url,
+      description: anime.synopsis,
+      status: anime.status,
+      releaseDate: anime.aired.from ? new Date(anime.aired.from).getFullYear().toString() : "Unknown",
+      genres: anime.genres.map(genre => genre.name),
+      rating: anime.score ? anime.score.toString() : "N/A",
+      type: "jikan",
+      episodes: anime.episodes || 0,
+      duration: anime.duration || "Unknown"
+    }));
+  } catch (error) {
+    console.error('Error fetching anime from Jikan:', error);
+    return [];
+  }
+};
 
-export interface JikanAnimeBase {
-  mal_id: number;
-  url: string;
-  title: string;
-  title_english?: string;
-  title_japanese?: string;
-  episodes: number;
-  status: string;
-  synopsis: string;
-  year: number | null;
-  score: number;
-  scored_by?: number;
-  rank?: number;
-  popularity?: number;
-  members?: number;
-  favorites?: number;
-  images: JikanImage;
-  genres: Array<{
-    mal_id: number;
-    name: string;
-  }>;
-}
-
-export interface JikanAnimeResponse {
-  data: JikanAnimeBase;
-}
-
-export interface JikanAnimeListResponse {
-  pagination: JikanPagination;
-  data: JikanAnimeBase[];
-}
-
-export interface JikanScheduleResponse {
-  pagination: JikanPagination;
-  data: JikanAnimeBase[];
-}
-
-export interface JikanNewsItem {
-  mal_id: number;
-  url: string;
-  title: string;
-  date: string;
-  author_username: string;
-  author_url: string;
-  forum_url: string;
-  images: {
-    jpg: {
-      image_url: string;
+export const fetchAnimeDetailsFromJikan = async (malId) => {
+  try {
+    // Extract the actual MAL ID by removing the "jikan_" prefix
+    const id = malId.startsWith('jikan_') ? malId.substring(6) : malId;
+    
+    const response = await axios.get(`${JIKAN_BASE_URL}/anime/${id}/full`);
+    
+    // Wait to avoid rate limiting
+    await delay(500);
+    
+    const anime = response.data.data;
+    
+    return {
+      id: `jikan_${anime.mal_id}`,
+      title: anime.title,
+      image: anime.images.jpg.large_image_url || anime.images.jpg.image_url,
+      cover: anime.trailer?.images?.maximum_image_url || anime.images.jpg.large_image_url,
+      description: anime.synopsis,
+      status: anime.status,
+      releaseDate: anime.aired.from ? new Date(anime.aired.from).getFullYear().toString() : "Unknown",
+      genres: anime.genres.map(genre => genre.name),
+      rating: anime.score ? anime.score.toString() : "N/A",
+      type: "jikan",
+      episodes: anime.episodes || 0,
+      duration: anime.duration || "Unknown",
+      popularity: anime.popularity,
+      studios: anime.studios?.map(studio => studio.name) || [],
+      trailer: anime.trailer?.url || null,
+      // We'll need to generate or map video sources since Jikan doesn't provide them
+      videoSources: generateVideoSourcesForJikan(anime)
     };
-  };
-  comments: number;
-  excerpt: string;
-}
-
-export interface JikanNewsResponse {
-  pagination: JikanPagination;
-  data: JikanNewsItem[];
-}
-
-// Search anime by name
-export const searchAnime = async (query: string, page = 1): Promise<JikanAnimeListResponse> => {
-  // Add a slight delay to avoid rate limiting
-  await new Promise(resolve => setTimeout(resolve, 300));
-  
-  const response = await fetch(`${JIKAN_BASE_URL}/anime?q=${encodeURIComponent(query)}&page=${page}`);
-  if (!response.ok) {
-    console.error(`Failed to search anime: ${response.status} ${response.statusText}`);
-    throw new Error(`Failed to search anime: ${response.status} ${response.statusText}`);
-  }
-  return response.json();
-};
-
-// Get anime details by ID
-export const getAnimeById = async (id: number): Promise<JikanAnimeResponse> => {
-  try {
-    // Add a slight delay to avoid rate limiting
-    await new Promise(resolve => setTimeout(resolve, 300));
-    
-    console.log(`Fetching anime with ID: ${id}`);
-    
-    const response = await fetch(`${JIKAN_BASE_URL}/anime/${id}`);
-    if (!response.ok) {
-      console.error(`Failed to get anime with ID ${id}: ${response.status} ${response.statusText}`);
-      throw new Error(`Failed to get anime: ${response.status} ${response.statusText}`);
-    }
-    
-    const data = await response.json();
-    console.log(`Successfully fetched anime data for ID ${id}:`, data);
-    return data;
   } catch (error) {
-    console.error(`Error in getAnimeById for ID ${id}:`, error);
-    throw error;
+    console.error('Error fetching anime details from Jikan:', error);
+    return null;
   }
 };
 
-// Get top anime
-export const getTopAnime = async (page = 1, type?: string): Promise<JikanAnimeListResponse> => {
-  // Add a slight delay to avoid rate limiting
-  await new Promise(resolve => setTimeout(resolve, 300));
+// This function generates mock video sources based on the anime's episodes
+// In a real app, you would map this to your actual video provider
+function generateVideoSourcesForJikan(anime) {
+  const episodeCount = anime.episodes || 13; // Default to 13 if unknown
   
-  let url = `${JIKAN_BASE_URL}/top/anime?page=${page}`;
-  if (type) {
-    url += `&type=${type}`;
-  }
-  const response = await fetch(url);
-  if (!response.ok) {
-    console.error(`Failed to get top anime: ${response.status} ${response.statusText}`);
-    throw new Error(`Failed to get top anime: ${response.status} ${response.statusText}`);
-  }
-  return response.json();
-};
-
-// Get seasonal anime
-export const getSeasonalAnime = async (
-  year = new Date().getFullYear(),
-  season = getCurrentSeason()
-): Promise<JikanAnimeListResponse> => {
-  // Add a slight delay to avoid rate limiting
-  await new Promise(resolve => setTimeout(resolve, 300));
-  
-  const response = await fetch(`${JIKAN_BASE_URL}/seasons/${year}/${season}`);
-  if (!response.ok) {
-    console.error(`Failed to get seasonal anime: ${response.status} ${response.statusText}`);
-    throw new Error(`Failed to get seasonal anime: ${response.status} ${response.statusText}`);
-  }
-  return response.json();
-};
-
-// Get schedule for current day/week
-export const getAnimeSchedule = async (
-  day?: string
-): Promise<JikanScheduleResponse> => {
-  // Add a slight delay to avoid rate limiting
-  await new Promise(resolve => setTimeout(resolve, 300));
-  
-  let url = `${JIKAN_BASE_URL}/schedules`;
-  if (day) {
-    url += `?filter=${day.toLowerCase()}`;
-  }
-  const response = await fetch(url);
-  if (!response.ok) {
-    console.error(`Failed to get anime schedule: ${response.status} ${response.statusText}`);
-    throw new Error(`Failed to get anime schedule: ${response.status} ${response.statusText}`);
-  }
-  return response.json();
-};
-
-// Get anime news
-export const getAnimeNews = async (page = 1): Promise<JikanNewsResponse> => {
-  // Add a slight delay to avoid rate limiting
-  await new Promise(resolve => setTimeout(resolve, 300));
-  
-  const response = await fetch(`${JIKAN_BASE_URL}/anime/1/news?page=${page}`);
-  if (!response.ok) {
-    console.error(`Failed to get anime news: ${response.status} ${response.statusText}`);
-    throw new Error(`Failed to get anime news: ${response.status} ${response.statusText}`);
-  }
-  return response.json();
-};
-
-// Get random anime
-export const getRandomAnime = async (): Promise<JikanAnimeResponse> => {
-  // Add a slight delay to avoid rate limiting
-  await new Promise(resolve => setTimeout(resolve, 300));
-  
-  const response = await fetch(`${JIKAN_BASE_URL}/random/anime`);
-  if (!response.ok) {
-    console.error(`Failed to get random anime: ${response.status} ${response.statusText}`);
-    throw new Error(`Failed to get random anime: ${response.status} ${response.statusText}`);
-  }
-  return response.json();
-};
-
-// Get anime recommendations
-export const getAnimeRecommendations = async (id: number): Promise<any> => {
-  try {
-    // Add a slight delay to avoid rate limiting
-    await new Promise(resolve => setTimeout(resolve, 300));
-    
-    console.log(`Fetching recommendations for anime ID: ${id}`);
-    
-    const response = await fetch(`${JIKAN_BASE_URL}/anime/${id}/recommendations`);
-    if (!response.ok) {
-      console.error(`Failed to get recommendations for anime with ID ${id}: ${response.status} ${response.statusText}`);
-      return { data: [] };
-    }
-    
-    const data = await response.json();
-    console.log(`Successfully fetched recommendations for anime ID ${id}:`, data);
-    return data;
-  } catch (error) {
-    console.error(`Error in getAnimeRecommendations for ID ${id}:`, error);
-    return { data: [] };
-  }
-};
-
-// Helper function to determine current season
-function getCurrentSeason(): string {
-  const month = new Date().getMonth();
-  if (month >= 0 && month <= 2) return 'winter';
-  if (month >= 3 && month <= 5) return 'spring';
-  if (month >= 6 && month <= 8) return 'summer';
-  return 'fall';
+  return Array.from({ length: episodeCount }, (_, index) => {
+    const episodeNumber = index + 1;
+    return {
+      episode: episodeNumber,
+      title: `Episode ${episodeNumber}`,
+      // Here you would replace with actual video sources
+      // For now, we'll use a fallback pattern that could be replaced later
+      sources: [
+        {
+          url: `https://example.com/anime/${anime.mal_id}/episode-${episodeNumber}.mp4`,
+          isM3U8: false,
+          quality: "1080p"
+        }
+      ]
+    };
+  });
 }
+
+export const searchAnimeFromJikan = async (query, page = 1, limit = 20) => {
+  try {
+    const response = await axios.get(`${JIKAN_BASE_URL}/anime`, {
+      params: {
+        q: query,
+        page,
+        limit,
+        order_by: 'popularity'
+      }
+    });
+    
+    // Wait to avoid rate limiting
+    await delay(500);
+    
+    return response.data.data.map(anime => ({
+      id: `jikan_${anime.mal_id}`,
+      title: anime.title,
+      image: anime.images.jpg.large_image_url || anime.images.jpg.image_url,
+      description: anime.synopsis,
+      status: anime.status,
+      releaseDate: anime.aired.from ? new Date(anime.aired.from).getFullYear().toString() : "Unknown",
+      genres: anime.genres.map(genre => genre.name),
+      rating: anime.score ? anime.score.toString() : "N/A",
+      type: "jikan"
+    }));
+  } catch (error) {
+    console.error('Error searching anime from Jikan:', error);
+    return [];
+  }
+};
+
+export const fetchJikanAnimeEpisodes = async (malId) => {
+  try {
+    // Extract the actual MAL ID by removing the "jikan_" prefix
+    const id = malId.startsWith('jikan_') ? malId.substring(6) : malId;
+    
+    const response = await axios.get(`${JIKAN_BASE_URL}/anime/${id}/episodes`);
+    
+    // Wait to avoid rate limiting
+    await delay(500);
+    
+    return response.data.data.map((episode, index) => ({
+      id: `jikan_${id}_ep_${episode.mal_id || index + 1}`,
+      number: episode.mal_id || index + 1,
+      title: episode.title || `Episode ${index + 1}`,
+      image: "", // Jikan doesn't provide episode thumbnails
+      // Here you would replace with actual video sources
+      sources: [
+        {
+          url: `https://example.com/anime/${id}/episode-${episode.mal_id || index + 1}.mp4`,
+          isM3U8: false,
+          quality: "1080p"
+        }
+      ]
+    }));
+  } catch (error) {
+    console.error('Error fetching episodes from Jikan:', error);
+    return [];
+  }
+};
