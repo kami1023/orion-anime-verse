@@ -13,7 +13,7 @@ import { Search, X, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { searchAnime } from "@/utils/jikanApi";
+import { searchAnime } from "@/utils/animeApi";
 import { Anime } from "@/types/anime";
 import QuickAccess from "./search/QuickAccess";
 
@@ -37,15 +37,15 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
         console.log("Search response:", response);
         
         // Transform Jikan data to match our Anime type
-        const animeResults = response.data.slice(0, 5).map(anime => ({
-          id: anime.mal_id.toString(),
+        const animeResults = response.slice(0, 5).map(anime => ({
+          id: anime.id,
           title: anime.title,
-          description: anime.synopsis || "",
-          image: anime.images.jpg.image_url,
+          description: anime.description || "",
+          image: anime.image,
           episodes: anime.episodes || 0,
-          year: anime.year || new Date().getFullYear(),
-          rating: anime.score || 0,
-          genres: anime.genres.map(genre => genre.name)
+          year: parseInt(anime.releaseDate) || new Date().getFullYear(),
+          rating: parseFloat(anime.rating) || 0,
+          genres: anime.genres || []
         }));
         
         console.log("Transformed results:", animeResults);
