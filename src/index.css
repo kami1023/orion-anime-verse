@@ -5,34 +5,48 @@
 
 @layer base {
   :root {
-    --background: 240 10% 3.9%;
+    /* Deep black backgrounds with purple undertones */
+    --background: 0 0% 2%;
     --foreground: 0 0% 98%;
-    --card: 240 10% 3.9%;
+    --card: 0 0% 4%;
     --card-foreground: 0 0% 98%;
-    --popover: 240 10% 3.9%;
+    --popover: 0 0% 3%;
     --popover-foreground: 0 0% 98%;
-    --primary: 265 100% 71%;
+    
+    /* Vibrant purple primaries */
+    --primary: 270 100% 65%;
     --primary-foreground: 0 0% 98%;
-    --secondary: 262 100% 65%;
-    --secondary-foreground: 240 5.9% 10%;
-    --muted: 240 3.7% 15.9%;
-    --muted-foreground: 240 5% 64.9%;
-    --accent: 265 100% 77%;
+    --secondary: 285 100% 55%;
+    --secondary-foreground: 0 0% 98%;
+    
+    /* Muted colors with purple hints */
+    --muted: 270 15% 8%;
+    --muted-foreground: 270 10% 60%;
+    --accent: 270 100% 70%;
     --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
+    
+    /* Enhanced glow effects */
+    --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 3.7% 15.9%;
-    --input: 240 3.7% 15.9%;
-    --ring: 265 100% 71%;
-    --radius: 0.5rem;
-    --sidebar-background: 240 10% 3.9%;
+    --border: 270 30% 12%;
+    --input: 270 30% 12%;
+    --ring: 270 100% 65%;
+    --radius: 0.75rem;
+    
+    /* Sidebar with deep blacks */
+    --sidebar-background: 0 0% 1%;
     --sidebar-foreground: 0 0% 98%;
-    --sidebar-primary: 265 100% 71%;
+    --sidebar-primary: 270 100% 65%;
     --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 265 100% 77%;
+    --sidebar-accent: 270 100% 70%;
     --sidebar-accent-foreground: 0 0% 98%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 265 100% 71%;
+    --sidebar-border: 270 30% 10%;
+    --sidebar-ring: 270 100% 65%;
+    
+    /* Custom glow variables */
+    --glow-primary: 270 100% 65%;
+    --glow-secondary: 285 100% 55%;
+    --glow-accent: 300 100% 75%;
   }
 
   .light {
@@ -72,8 +86,9 @@
   }
   
   body {
-    @apply bg-anime-dark text-foreground antialiased;
+    @apply bg-background text-foreground antialiased;
     font-feature-settings: "ss01", "ss02", "cv01", "cv02", "cv03";
+    background: radial-gradient(ellipse at center, hsl(270 40% 1%) 0%, hsl(0 0% 0%) 100%);
   }
 
   html {
@@ -92,23 +107,56 @@
   }
 
   .anime-card {
-    @apply bg-anime-dark-lighter border border-anime-dark-border rounded-lg overflow-hidden transition-all duration-300 hover:scale-[1.03] hover:shadow-lg hover:shadow-anime-primary/20;
+    @apply bg-card border border-border rounded-xl overflow-hidden transition-all duration-500 hover:scale-[1.05] relative;
+    box-shadow: 0 4px 20px -8px hsl(var(--primary) / 0.3);
+  }
+  
+  .anime-card:hover {
+    box-shadow: 
+      0 8px 40px -12px hsl(var(--primary) / 0.5),
+      0 0 0 1px hsl(var(--primary) / 0.2),
+      inset 0 1px 0 hsl(var(--primary) / 0.1);
+  }
+  
+  .anime-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    background: linear-gradient(135deg, hsl(var(--primary) / 0.3), transparent, hsl(var(--accent) / 0.3));
+    border-radius: inherit;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: xor;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  
+  .anime-card:hover::before {
+    opacity: 1;
   }
   
   .anime-card-title {
-    @apply text-lg font-semibold text-white truncate;
+    @apply text-lg font-semibold text-foreground truncate;
   }
   
   .anime-card-description {
-    @apply text-sm text-anime-text-secondary line-clamp-2;
+    @apply text-sm text-muted-foreground line-clamp-2;
   }
   
   .text-gradient {
-    @apply bg-gradient-to-r from-anime-primary to-anime-accent bg-clip-text text-transparent;
+    background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--accent)));
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-size: 200% 200%;
+    animation: gradient-shift 3s ease infinite;
   }
   
   .hero-gradient {
-    @apply bg-gradient-to-r from-anime-dark via-anime-dark-lighter to-anime-dark;
+    background: 
+      radial-gradient(ellipse at top left, hsl(var(--primary) / 0.15) 0%, transparent 50%),
+      radial-gradient(ellipse at bottom right, hsl(var(--accent) / 0.1) 0%, transparent 50%),
+      linear-gradient(135deg, hsl(var(--background)) 0%, hsl(var(--muted) / 0.3) 100%);
   }
 
   .sidebar-link {
@@ -128,6 +176,51 @@
   }
 
   .glow-effect {
-    @apply relative after:absolute after:inset-0 after:rounded-lg after:opacity-0 hover:after:opacity-100 after:transition-opacity after:duration-300 after:animate-pulse-glow;
+    position: relative;
+    transition: all 0.3s ease;
+  }
+  
+  .glow-effect::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    background: linear-gradient(45deg, hsl(var(--primary)), hsl(var(--accent)), hsl(var(--secondary)));
+    border-radius: inherit;
+    z-index: -1;
+    opacity: 0;
+    filter: blur(8px);
+    transition: opacity 0.3s ease;
+  }
+  
+  .glow-effect:hover::before {
+    opacity: 0.7;
+    animation: glow-pulse 2s ease-in-out infinite alternate;
+  }
+  
+  .navbar-glow {
+    backdrop-filter: blur(20px);
+    background: hsl(var(--background) / 0.8);
+    border-bottom: 1px solid hsl(var(--border));
+    box-shadow: 0 4px 32px hsl(var(--primary) / 0.1);
+  }
+  
+  .button-glow {
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .button-glow::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, hsl(var(--primary) / 0.4), transparent);
+    transition: left 0.5s ease;
+  }
+  
+  .button-glow:hover::before {
+    left: 100%;
   }
 }

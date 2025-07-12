@@ -114,9 +114,9 @@ const Index = () => {
             {/* Top Rated Section */}
             <section className="container mx-auto px-4 py-12">
               <div className="flex justify-between items-center mb-8">
-                <h2 className="text-2xl font-bold">Top Rated Anime</h2>
+                <h2 className="text-2xl font-bold text-gradient">Top Rated Anime</h2>
                 <Link to="/trending">
-                  <Button variant="ghost" className="text-anime-primary hover:bg-anime-primary/10 group">
+                  <Button variant="ghost" className="text-primary hover:bg-primary/10 group glow-effect">
                     View All
                     <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </Button>
@@ -126,7 +126,7 @@ const Index = () => {
               {topAnimeLoading ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
                   {Array(4).fill(0).map((_, i) => (
-                    <div key={i} className="bg-anime-dark-lighter rounded-lg h-64 animate-pulse"></div>
+                    <div key={i} className="bg-card rounded-xl h-64 animate-pulse glow-effect"></div>
                   ))}
                 </div>
               ) : topAnimeData && (
@@ -139,11 +139,12 @@ const Index = () => {
             </section>
             
             {/* Newest Releases Section */}
-            <section className="bg-anime-dark-lighter py-12">
-              <div className="container mx-auto px-4">
+            <section className="bg-muted/30 py-12 relative">
+              <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-transparent to-accent/5"></div>
+              <div className="container mx-auto px-4 relative z-10">
                 <div className="flex justify-between items-center mb-8">
-                  <h2 className="text-2xl font-bold">Latest Season Anime</h2>
-                  <Button variant="ghost" className="text-anime-primary hover:bg-anime-primary/10 group">
+                  <h2 className="text-2xl font-bold text-gradient">Latest Season Anime</h2>
+                  <Button variant="ghost" className="text-primary hover:bg-primary/10 group glow-effect">
                     View All
                     <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </Button>
@@ -152,7 +153,7 @@ const Index = () => {
                 {seasonalAnimeLoading ? (
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
                     {Array(8).fill(0).map((_, i) => (
-                      <div key={i} className="bg-anime-dark rounded-lg h-64 animate-pulse"></div>
+                      <div key={i} className="bg-card rounded-xl h-64 animate-pulse glow-effect"></div>
                     ))}
                   </div>
                 ) : seasonalAnimeData && (
@@ -171,7 +172,7 @@ const Index = () => {
                 <h2 className="text-2xl font-bold">
                   <span className="text-gradient">{randomGenre}</span> Anime
                 </h2>
-                <Button variant="ghost" className="text-anime-primary hover:bg-anime-primary/10 group">
+                <Button variant="ghost" className="text-primary hover:bg-primary/10 group glow-effect">
                   View All
                   <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </Button>
@@ -180,7 +181,7 @@ const Index = () => {
               {seasonalAnimeLoading ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
                   {Array(4).fill(0).map((_, i) => (
-                    <div key={i} className="bg-anime-dark-lighter rounded-lg h-64 animate-pulse"></div>
+                    <div key={i} className="bg-card rounded-xl h-64 animate-pulse glow-effect"></div>
                   ))}
                 </div>
               ) : genreAnime.length > 0 ? (

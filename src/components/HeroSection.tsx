@@ -27,35 +27,35 @@ const HeroSection: React.FC<HeroSectionProps> = ({ onSearch }) => {
           <span className="text-gradient">Discover</span> Your Next Favorite Anime
         </h1>
         
-        <p className="text-lg md:text-xl text-gray-300 mb-8 animate-fade-in" style={{ animationDelay: "0.2s" }}>
+        <p className="text-lg md:text-xl text-muted-foreground mb-8 animate-fade-in" style={{ animationDelay: "0.2s" }}>
           Explore a vast collection of anime series and movies. Track your watchlist and discover your next favorite anime.
         </p>
         
-        <div className="relative max-w-md mx-auto animate-fade-in" style={{ animationDelay: "0.4s" }}>
+        <div className="relative max-w-md mx-auto animate-fade-in glow-effect" style={{ animationDelay: "0.4s" }}>
           <Input
             type="text"
             placeholder="Search anime..."
-            className="bg-black/30 text-white border-anime-dark-border pl-10 h-12"
+            className="bg-background/50 text-foreground border-border pl-10 h-12 backdrop-blur-sm"
             value={searchQuery}
             onChange={handleSearchChange}
           />
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-5 w-5" />
         </div>
         
         <div className="mt-8 flex flex-wrap gap-4 justify-center animate-fade-in" style={{ animationDelay: "0.6s" }}>
           <Link to="/trending">
-            <Button className="bg-anime-primary hover:bg-anime-primary/90 space-x-2">
+            <Button className="bg-primary hover:bg-primary/90 space-x-2 button-glow glow-effect">
               <TrendingUp className="h-4 w-4" />
               <span>Trending Now</span>
             </Button>
           </Link>
           <Link to="/schedule">
-            <Button variant="outline" className="border-anime-primary/70 text-white hover:bg-anime-primary/20 space-x-2">
+            <Button variant="outline" className="border-primary/50 text-foreground hover:bg-primary/20 space-x-2 glow-effect">
               <Calendar className="h-4 w-4" />
               <span>Airing Schedule</span>
             </Button>
           </Link>
-          <Button variant="outline" className="border-anime-primary/70 text-white hover:bg-anime-primary/20 space-x-2">
+          <Button variant="outline" className="border-accent/50 text-foreground hover:bg-accent/20 space-x-2 glow-effect">
             <PlayCircle className="h-4 w-4" />
             <span>Random Anime</span>
           </Button>
