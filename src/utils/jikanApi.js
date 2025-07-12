@@ -162,3 +162,29 @@ export const fetchJikanAnimeEpisodes = async (malId) => {
     return [];
   }
 };
+
+// Fetch anime news from Jikan API
+export const getAnimeNews = async (page = 1) => {
+  try {
+    const response = await axios.get(`${JIKAN_BASE_URL}/news`, {
+      params: {
+        page
+      }
+    });
+    
+    await delay(500);
+    
+    return response.data.data.map(news => ({
+      id: news.mal_id,
+      title: news.title,
+      excerpt: news.excerpt,
+      image: news.images?.jpg?.image_url || "",
+      url: news.url,
+      date: news.date,
+      author: news.author_username || "Unknown"
+    }));
+  } catch (error) {
+    console.error('Error fetching anime news:', error);
+    return [];
+  }
+};

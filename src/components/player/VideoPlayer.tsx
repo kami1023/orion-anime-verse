@@ -3,11 +3,13 @@ import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { ChevronLeft, ChevronRight, SkipBack, SkipForward, Maximize, Volume2 } from 'lucide-react';
+import { createAnimePaheSlug } from '@/utils/animePaheApi';
 
 interface VideoPlayerProps {
   animeId: string;
   episodeNumber: number;
   sourceUrl: string;
+  animeTitle?: string;
   onNextEpisode?: () => void;
   onPreviousEpisode?: () => void;
 }
@@ -16,11 +18,21 @@ const VideoPlayer = ({
   animeId,
   episodeNumber,
   sourceUrl,
+  animeTitle,
   onNextEpisode,
   onPreviousEpisode
 }: VideoPlayerProps) => {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [loadingError, setLoadingError] = useState(false);
+
+  // Generate AnimePahe embed URL
+  const getAnimePaheUrl = () => {
+    if (animeTitle) {
+      const slug = createAnimePaheSlug(animeTitle);
+      return `https://animepahe.com/play/${slug}/${episodeNumber}`;
+    }
+    return sourceUrl;
+  };
 
   const handleFullscreen = () => {
     const playerContainer = document.getElementById('player-container');
@@ -54,11 +66,11 @@ const VideoPlayer = ({
             </div>
           ) : (
             <iframe
-              src={sourceUrl}
+              src={getAnimePaheUrl()}
               className="w-full aspect-video"
               allowFullScreen
-              sandbox="allow-scripts allow-same-origin"
-              title={`Episode ${episodeNumber}`}
+              sandbox="allow-scripts allow-same-origin allow-forms"
+              title={`${animeTitle || 'Anime'} - Episode ${episodeNumber}`}
               onError={handleIframeError}
             ></iframe>
           )}

@@ -86,8 +86,8 @@ const Player = () => {
     );
   }
 
-  // Use a placeholder URL since we don't have actual streaming sources
-  const sourceUrl = `https://placeholder-anime-stream.com/embed/${id}/${currentEpisode}`;
+  // Generate AnimePahe embed URL
+  const sourceUrl = `https://animepahe.com/play/${animeData?.title ? animeData.title.toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, '-') : 'anime'}/${currentEpisode}`;
   
   const handleNextEpisode = () => {
     if (currentEpisode < animeData.episodes) {
@@ -141,6 +141,7 @@ const Player = () => {
               animeId={id || '1'}
               episodeNumber={currentEpisode}
               sourceUrl={sourceUrl}
+              animeTitle={animeData.title}
               onNextEpisode={handleNextEpisode}
               onPreviousEpisode={handlePreviousEpisode}
             />
@@ -187,10 +188,10 @@ const Player = () => {
                 )}
               </div>
               
-              <div className="bg-anime-dark p-3 rounded-md text-sm">
-                <p className="text-yellow-400 mb-2">⚠️ Note</p>
-                <p className="text-gray-300">
-                  This is an information page only. No video streams are available in this demo.
+              <div className="bg-background/10 p-3 rounded-md text-sm border border-primary/20">
+                <p className="text-primary mb-2">🎬 Real Streaming</p>
+                <p className="text-foreground/80">
+                  Now powered by AnimePahe embeds for real anime streaming!
                 </p>
               </div>
             </Card>
